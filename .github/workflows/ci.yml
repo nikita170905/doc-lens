@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
+      - run: npm run vendor
       - run: npm test
       - run: node scripts/gen-headers.mjs && git diff --exit-code public/_headers
       # Dependency CVEs are NOT covered by the AI audit skill; this job covers them.
