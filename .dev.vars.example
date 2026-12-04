@@ -1,0 +1,8 @@
+# Copy this file to .dev.vars and fill in your own values.
+# .dev.vars is ignored by git. Never commit real keys.
+
+# Groq API key (get one from the Groq console)
+GROQ_API_KEY=
+
+# Groq model name, for example one from `node scripts/list-groq-models.mjs`
+GROQ_MODEL=

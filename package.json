@@ -1,0 +1,32 @@
+{
+  "name": "doclens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ask questions of long PDFs and check every claim against the source. Browser-first, free-tier, security-hardened.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "smoke:browser": "node scripts/browser-smoke.mjs",
+    "smoke:evidence": "node scripts/evidence-smoke.mjs",
+    "headers": "node scripts/gen-headers.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "dev": "npm run headers && wrangler dev --local",
+    "dev:remote": "npm run headers && wrangler dev",
+    "check:groq": "node scripts/check-groq.mjs",
+    "deploy": "npm run test && npm run headers && npm run vendor && wrangler deploy",
+    "audit:deps": "npm audit --omit=dev --audit-level=high"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "@fontsource-variable/schibsted-grotesk": "5.3.0",
+    "@fontsource/spectral": "5.3.0",
+    "puppeteer-core": "25.19.0",
+    "wrangler": "^4.0.0"
+  }
+}

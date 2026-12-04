@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>DocLens: answers that show their sources</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#question">Skip to the question box</a>
+  <div class="shell">
+    <aside class="library" aria-labelledby="lib-h">
+      <h1 class="brand" id="brand">DocLens</h1>
+      <h2 id="lib-h">Documents</h2>
+      <input id="file" class="visually-hidden" type="file" accept="application/pdf,.pdf" multiple>
+      <label class="btn btn-secondary" for="file">Add document</label>
+      <p id="progress" class="status" role="status"></p>
+      <ul id="doclist" class="doclist"></ul>
+      <p class="privacy">Your PDF is read in this browser and is not uploaded. When you ask a question, your question and the few matching passages are sent to a language model to write the answer. Don't add documents with personal or confidential information to this demo.</p>
+    </aside>
+
+    <main class="work">
+      <form id="ask-form" class="ask" autocomplete="off">
+        <label for="question">Question</label>
+        <div class="ask-row">
+          <input id="question" type="text" maxlength="500" placeholder="What was the R&amp;D spend in the latest year?" required>
+          <button id="ask-btn" class="btn btn-primary" type="submit">Ask</button>
+        </div>
+      </form>
+      <p id="message" class="message" role="alert" hidden></p>
+      <section id="answer" class="answer" aria-live="polite" aria-label="Answer"></section>
+      <p class="keys">Shortcuts: / to ask, j and k to move between claims, Enter to open the source.</p>
+    </main>
+
+    <section id="source" class="source" aria-labelledby="src-h">
+      <div class="source-head">
+        <h2 id="src-h">Source</h2>
+        <button id="close-source" class="btn btn-secondary btn-small" type="button">Close</button>
+      </div>
+      <p id="source-meta" class="source-meta">Open a claim to see where it comes from.</p>
+      <blockquote id="source-quote" class="source-quote" hidden></blockquote>
+      <div id="page-wrap" class="page-wrap"></div>
+    </section>
+  </div>
+  <div id="challenge" class="challenge"></div>
+  <noscript><p class="message">This app needs JavaScript to read documents in your browser.</p></noscript>
+</body>
+</html>

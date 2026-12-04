@@ -1,0 +1,45 @@
+name = "doclens"
+main = "worker/index.js"
+compatibility_date = "2026-10-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# Only API routes invoke the Worker; static files are served directly (free, and
+# security headers for them come from public/_headers).
+run_worker_first = ["/api/*"]
+
+[vars]
+APP_NAME = "DocLens"
+# Public by design (it is embedded in the page). The matching SECRET is set with wrangler.
+TURNSTILE_SITE_KEY = ""
+GROQ_MODEL = "openai/gpt-oss-20b"
+WORKERS_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+# Spend and abuse controls (all enforced server-side in the Durable Object)
+ASK_PER_SESSION_10MIN = "8"
+ASK_PER_SESSION_DAY = "60"
+ASK_PER_IP_10MIN = "20"
+SESSION_PER_IP_10MIN = "6"
+GLOBAL_ASK_PER_DAY = "1500"
+GLOBAL_SESSIONS_PER_DAY = "3000"
+
+# Disabled: AI bindings always use remote resources even in local dev. Groq is the only LLM for now.
+# [ai]
+# binding = "AI"
+
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "Limiter"
+
+# SQLite-backed Durable Objects are the kind available on the Workers Free plan.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]
+
+# Do not ship request logs by default: the Worker never logs questions or passages,
+# and this keeps it that way even if someone adds a console.log later.
+[observability]
+enabled = false
+
+# Secrets (set with `npx wrangler secret put NAME`, never in this file):
+#   SESSION_SECRET, IP_SALT, TURNSTILE_SECRET_KEY, GROQ_API_KEY

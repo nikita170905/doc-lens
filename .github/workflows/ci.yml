@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read   # least privilege: the workflow cannot write to the repo or read secrets
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # Hardening: pin these to full commit SHAs (Dependabot below keeps them updated).
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: node scripts/gen-headers.mjs && git diff --exit-code public/_headers
+      # Dependency CVEs are NOT covered by the AI audit skill; this job covers them.
+      - run: npm audit --omit=dev --audit-level=high

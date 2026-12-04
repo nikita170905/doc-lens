@@ -1,0 +1,94 @@
+/* Design A: Marginalia. Tokens first; components read tokens only. */
+@font-face { font-family: "Spectral"; font-style: normal; font-weight: 400; font-display: swap; src: local("Spectral"), url("/fonts/Spectral-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Spectral"; font-style: normal; font-weight: 600; font-display: swap; src: local("Spectral SemiBold"), url("/fonts/Spectral-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Schibsted Grotesk"; font-style: normal; font-weight: 400 700; font-display: swap; src: local("Schibsted Grotesk"), url("/fonts/SchibstedGrotesk-Variable.woff2") format("woff2"); }
+
+:root {
+  --paper: #E6ECE3; --sheet: #F7F8F4;
+  --ink: #1C2B4B; --pencil: #55607A;
+  --rule: #B9C7B5; --rule-strong: #6E8470;
+  --tick: #2F6F4E; --redpencil: #B3261E; --highlight: #F5D547;
+  --radius-paper: 2px; --radius-control: 6px;
+  --serif: "Spectral", Georgia, "Times New Roman", serif;
+  --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
+body { margin: 0; min-height: 100vh; }
+h1, h2 { margin: 0; font-family: var(--serif); font-weight: 600; }
+h2 { font-size: 18px; }
+.brand { font-size: 27px; margin-bottom: var(--s5); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: var(--s2); top: -48px; background: var(--ink); color: var(--paper); padding: var(--s2) var(--s3); border-radius: var(--radius-control); }
+.skip:focus { top: var(--s2); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.shell { display: grid; grid-template-columns: 250px minmax(0, 1fr) minmax(320px, 440px); gap: var(--s5); padding: var(--s5); max-width: 1500px; margin: 0 auto; align-items: start; }
+.library { position: sticky; top: var(--s5); }
+.library h2 { margin-bottom: var(--s3); }
+.doclist { list-style: none; margin: var(--s4) 0; padding: 0; display: grid; gap: var(--s2); }
+.doclist li { background: var(--sheet); border-radius: var(--radius-paper); padding: var(--s3); box-shadow: 0 1px 2px rgba(28, 43, 75, 0.12); }
+.doclist strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.doclist span { color: var(--pencil); font-size: 13px; }
+.privacy { color: var(--pencil); font-size: 13px; }
+.status { min-height: 1.5em; color: var(--pencil); font-size: 13px; margin: var(--s2) 0; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 var(--s4); border-radius: var(--radius-control); font: 500 15px var(--sans); cursor: pointer; border: 1px solid var(--rule-strong); background: transparent; color: var(--ink); }
+.btn-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn-small { min-height: 32px; padding: 0 var(--s3); }
+.btn[disabled] { opacity: 0.55; cursor: progress; }
+
+.ask label { display: block; font-weight: 600; margin-bottom: var(--s2); }
+.ask-row { display: flex; gap: var(--s2); }
+.ask input { flex: 1; min-height: 44px; padding: 0 var(--s3); font: 17px var(--serif); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--radius-control); }
+.message { margin: var(--s3) 0 0; padding: var(--s3); background: var(--sheet); border-left: 0; border: 1px solid var(--redpencil); border-radius: var(--radius-control); color: var(--redpencil); }
+.message[hidden] { display: none; }
+.keys { color: var(--pencil); font-size: 13px; margin-top: var(--s5); }
+
+/* The answer is a document with margin notes. The faint ruling follows the text baseline. */
+.answer { margin-top: var(--s5); background-color: var(--sheet); border-radius: var(--radius-paper); box-shadow: 0 1px 3px rgba(28, 43, 75, 0.14); }
+.answer:empty { display: none; }
+.summary { margin: 0; padding: var(--s4) var(--s5); font-family: var(--serif); font-size: 18px; font-weight: 600; background: var(--sheet); }
+.claim { display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); gap: var(--s5); padding: var(--s3) var(--s5); }
+.claim-text { margin: 0; font: 17px/31px var(--serif); max-width: 68ch; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 30px, var(--rule) 30px, var(--rule) 31px); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.claim[data-status="supported"] .claim-text { text-decoration: underline solid var(--tick); }
+.claim[data-status="partial"] .claim-text { text-decoration: underline dotted var(--ink); }
+.claim[data-status="unsupported"] .claim-text { text-decoration: underline wavy var(--redpencil); }
+.claim.is-selected { outline: 2px solid var(--ink); outline-offset: -2px; }
+.margin { font-size: 14px; color: var(--pencil); display: grid; gap: var(--s1); align-content: start; }
+.status-row { display: flex; align-items: center; gap: var(--s2); color: var(--ink); font-weight: 600; }
+.margin p { margin: 0; }
+.mark { flex: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mark-supported { color: var(--tick); }
+.mark-partial { color: var(--ink); }
+.mark-unsupported { color: var(--redpencil); }
+.mark-supported path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 280ms ease-out forwards; animation-delay: calc(var(--i, 0) * 280ms); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.mark-partial path { fill: currentColor; }
+.link { background: none; border: 0; padding: var(--s1) 0; min-height: 32px; justify-self: start; font: 500 14px var(--sans); color: var(--ink); text-decoration: underline; cursor: pointer; }
+.abstain { padding: var(--s5); font-family: var(--serif); }
+.abstain h3 { margin: 0 0 var(--s2); font-size: 18px; }
+.abstain p { margin: 0 0 var(--s2); max-width: 62ch; }
+
+.source { position: sticky; top: var(--s5); background: var(--sheet); border-radius: var(--radius-paper); box-shadow: 0 1px 3px rgba(28, 43, 75, 0.14); padding: var(--s4); max-height: calc(100vh - 48px); overflow: auto; }
+.source-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s2); }
+#close-source { display: none; }
+.source-meta { margin: 0 0 var(--s3); color: var(--pencil); font-size: 14px; }
+.source-quote { margin: 0 0 var(--s3); padding: var(--s2) var(--s3); background: var(--highlight); color: var(--ink); font: 15px/1.5 var(--serif); border-radius: var(--radius-paper); }
+.source-quote[hidden] { display: none; }
+.page-wrap { position: relative; overflow-x: auto; }
+.page-wrap canvas { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); }
+.hl { position: absolute; background: var(--highlight); mix-blend-mode: multiply; opacity: 0.75; pointer-events: none; }
+.challenge { position: fixed; right: var(--s4); bottom: var(--s4); }
+
+@media (max-width: 1100px) { .shell { grid-template-columns: 220px minmax(0, 1fr); } .source { grid-column: 1 / -1; position: static; max-height: none; } }
+@media (max-width: 760px) {
+  .shell { grid-template-columns: 1fr; padding: var(--s3); }
+  .library { position: static; }
+  .claim { grid-template-columns: 1fr; gap: var(--s2); }
+  .source { position: fixed; inset: 0; z-index: 10; max-height: none; border-radius: 0; display: none; }
+  .source.is-open { display: block; }
+  #close-source { display: inline-flex; }
+}
+@media (prefers-reduced-motion: reduce) { .mark-supported path { animation: none; stroke-dashoffset: 0; } }
