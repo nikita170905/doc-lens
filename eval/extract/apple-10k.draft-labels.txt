@@ -1,0 +1,44 @@
+# ASSISTANT DRAFT. Labelled only from the text and page shown in the inspector output, without seeing the PDF.
+# Y = real heading, N = not. Check each line against the PDF before trusting it. Cover lines, table-of-contents entries
+# and running titles were marked N; document titles and definition clauses were marked Y.
+
+N | p1 | size | UNITED STATES
+N | p1 | size | SECURITIES AND EXCHANGE COMMISSION
+N | p1 | size | Washington, D.C. 20549
+N | p1 | size | FORM 10-K
+N | p1 | size | ☒ ANNUAL REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934
+N | p1 | size | ☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934
+N | p1 | size | Apple Inc.
+N | p1 | font | California 94-2404110
+N | p1 | font | One Apple Park Way
+N | p1 | font | Cupertino, California 95014
+Y | p2 | font | DOCUMENTS INCORPORATED BY REFERENCE
+N | p3 | font | Apple Inc.
+N | p3 | font | Form 10-K
+N | p3 | font | For the Fiscal Year Ended September 27, 2025
+Y | p3 | font | TABLE OF CONTENTS
+N | p3 | font | Part I
+N | p3 | font | Part II
+N | p3 | font | Part III
+N | p3 | font | Part IV
+Y | p4 | font | PART I
+Y | p4 | font | Item 1. Business
+Y | p4 | font | Company Background
+Y | p4 | font | Products
+Y | p4 | font | iPhone
+Y | p4 | font | Mac
+Y | p4 | font | iPad
+Y | p4 | font | Wearables, Home and Accessories
+Y | p5 | font | Services
+Y | p5 | font | Advertising
+Y | p5 | font | AppleCare
+Y | p5 | font | Cloud Services
+Y | p5 | font | Digital Content
+Y | p5 | font | Payment Services
+Y | p5 | font | Segments
+Y | p5 | font | Markets and Distribution
+Y | p5 | font | Competition
+Y | p6 | font | Supply of Components
+Y | p6 | font | Research and Development
+Y | p6 | font | Intellectual Property
+Y | p7 | font | Business Seasonality and Product Introductions

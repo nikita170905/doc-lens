@@ -1,0 +1,162 @@
+# Heading labels for oriental-health-policy.pdf (29 pages). Format:  MARK | pPAGE | SIGNAL | TEXT
+# Replace every ? with Y (this line is a real heading a reader would navigate by) or N (it is not).
+# Detected lines come first; 'missed?' lines were NOT detected: mark Y only if they really are headings.
+# Table-of-contents entries, cover-page lines, running titles and wrapped sentence pieces are N.
+# Numbering gaps (possible missed headings): 3.20, 3.21, 3.28, 6.9, 6.10, 6.11
+
+N | p1 | font | दि ओरिएण्टल इंश्योिेंस कम्पनी दलदिटेड
+N | p1 | font | THE ORIENTAL INSURANCE COMPANY LIMITED
+N | p1 | size | Regd.Office: Oriental House,A-25/27,AsafAli Road, New Delhi-110002
+N | p1 | font | CIN No.U66010DL1947GOI007158
+Y | p1 | size | UNIVERSAL HEALTH INSURANCE POLICY (GROUP)
+N | p1 | size | UIN: OICHLGP25036V032425
+Y | p1 | font | 1 Section – I HOSPITALISATION EXPENSES
+N | p1 | font | Hospitalisation Benefits Limits
+N | p1 | font | months waiting period)
+Y | p2 | font | 3 DEFINITIONS:
+Y | p2 | number | 3.1 ACCIDENT: is a sudden, unforeseen and involuntary event caused by external, visible and violent means.
+Y | p2 | number | 3.2 AMBULANCE SERVICES: means ambulance service charges reasonably and necessarily incurred in shifting
+Y | p2 | number | 3.3 AYUSH: AYUSH treatment refers to the Medical and/or hospitalisation treatments given under Ayurveda,
+Y | p2 | number | 3.4 ANY ONE ILLNESS: means continuous period of Illness and it includes relapse within 45 days from the date
+Y | p2 | number | 3.5 CASHLESS FACILITY: means a facility extended by the insurer to the insured where the payments of the
+Y | p2 | number | 3.6 CONGENITAL ANOMALY: refers to a condition(s) which is present since birth, and which is abnormal with
+Y | p2 | number | 3.7 CONDITION PRECEDENT: means a policy term or condition upon which the Insurer’s liability under the
+Y | p2 | number | 3.8 DAY CARE CENTRE: means any institution established for day care treatment of illness and / or injuries OR a
+Y | p3 | number | 3.9 DAY CARE TREATMENT: refers to medical treatment, and/or surgical procedure which is:
+Y | p3 | number | 3.10 DEDUCTIBLE: is a cost-sharing requirement under this policy that provides that the Company will not be
+Y | p3 | number | 3.11 DOMICILIARY HOSPITALISATION : means medical treatment for an illness/disease/injury which in the
+Y | p3 | number | 3.12 DENTAL TREATMENT: Dental treatment means a treatment related to teeth or structures supporting
+Y | p3 | number | 3.13 FAMILY: consists of the proposer and any one or more of the family members as mentioned below:
+Y | p3 | number | 3.14 GRACE PERIOD: means the specified period of time immediately following the premium due date during
+Y | p3 | number | 3.15 HOSPITAL/NURSING HOME: means any institution established for in- patient care and day care treatment
+N | p4 | font | *Following are the enactments specified under the schedule of Section 56 of Clinical Establishment
+Y | p4 | number | 3.16 HOSPITALISATION: means admission in a Hospital for a minimum period of twenty four (24) in-patient
+Y | p4 | number | 3.17 INTENSIVE CARE UNIT: means an identified section, ward or wing of a hospital which is under the
+Y | p4 | number | 3.18 INSURED PERSON: means person(s) named in the schedule of the policy.
+Y | p4 | number | 3.19 ILLNESS: means a sickness or a disease or pathological condition leading to the impairment of normal
+Y | p4 | number | 3.22 INJURY: means accidental physical bodily harm excluding illness or disease solely and directly caused by
+Y | p4 | number | 3.23 IN-PATIENT: means an Insured person who is admitted to hospital and stays for at least 24 hours for the
+Y | p4 | number | 3.24 I .D. CARD: means the card issued to the Insured Person by the TPA to avail Cashless facility in the
+Y | p4 | number | 3.25 MEDICAL ADVICE: means any consultation or advice from a Medical Practitioner including the issue of
+Y | p5 | number | 3.26 MEDICAL EXPENSES: means those expenses that an Insured Person has necessarily and actually incurred
+Y | p5 | number | 3.27 MEDICALLY NECESSARY TREATMENT: any treatment, tests, medication, or stay in hospital or part of a
+Y | p5 | number | 3.29 MEDICAL PRACTITIONER: means a person who holds a valid registration from the Medical Council of
+Y | p5 | number | 3.30 NETWORK PROVIDER: means Hospitals or healthcare providers enlisted by an insurer, TPA or jointly by
+Y | p5 | number | 3.31 NON-NETWORK: Any Hospital, day care centre or other provider that is not part of the Network.
+Y | p5 | number | 3.32 NOTIFICATION OF CLAIM: means the process of intimating a claim to the Insurer or TPA through any of
+Y | p5 | number | 3.33 OPD TREATMENT: is one in which the Insured visits a clinic/hospital or associated facility like a
+Y | p5 | number | 3.34 PRE-HOSPITALISATION EXPENSES: means medical expenses incurred during the period upto 30 days
+Y | p5 | number | 3.35 POST-HOSPITALISATION EXPENSES: means medical expenses incurred for a period upto 60 days from
+Y | p5 | number | 3.36 PRE EXISTING DISEASE: means any condition, ailment or Injury or disease :
+Y | p5 | number | 3.37 POLICY PERIOD: means the period of coverage as mentioned in the schedule.
+Y | p5 | number | 3.38 QUALIFIED NURSE: means a person who holds a valid registration from the Nursing Council of India or
+Y | p6 | number | 3.39 REASONABLE AND CUSTOMARY CHARGES : means the charges for services or supplies, which are the
+Y | p6 | number | 3.40 RENEWAL :Renewal defines the terms on which the contract of insurance can be renewed on mutual
+Y | p6 | number | 3.41 ROOM RENT: means the amount charged by a Hospital towards room and boarding expenses and shall
+Y | p6 | number | 3.42 SURGERY/ SURGICAL OPERATION: means manual and / or operative procedure (s) required for
+Y | p6 | number | 3.43 THIRD PARTY ADMINISTRATOR (TPA): means any person who is licensed under the IRDA (Third Party
+Y | p6 | number | 3.44 UNPROVEN/EXPERIMENTAL TREATMENT: Treatment means the treatment including drug drug
+Y | p6 | number | 3.45 AYUSH Hospital: An AYUSH Hospital is a healthcare facility wherein medical/surgical/para-surgical
+Y | p6 | number | 3.46 AYUSH Day Care Centre: AYUSH Day Care Centre means and includes Community Health Centre (CHC),
+Y | p7 | number | 3.47 Mental Illness: “mental illness” means a substantial disorder of thinking, mood, perception, orientation
+Y | p7 | number | 3.48 Mental Health Establishment:“mental health establishment” means any health establishment, including
+Y | p8 | font | 4.1 EXCLUSIONS: Waiting Period:
+N | p8 | font | Ailment / Disease / Surgery Waiting Period
+Y | p10 | number | 6.1 Investigation & Evaluation – Code – ExcI 04
+Y | p10 | font | 6.2 Rest Cure, rehabilitation and respite care – Code –ExcI 05
+Y | p10 | font | 6.3 Obesity/Weight Control : Code- ExcI 06
+Y | p10 | font | 6.4 Change of Gender Treatments : Code – ExcI 07
+Y | p10 | font | 6.5 Cosmetic or Plastic Surgery- Code- ExcI 08
+Y | p10 | font | 6.6 Hazardous or Adventure sports- Code- ExcI 09
+Y | p10 | font | 6.7 Breach of law – Code –ExcI 010
+Y | p11 | font | 6.8 Excluded Providers- Code – ExcI 011
+Y | p11 | font | 6.12Refractive Error- Code- ExcI 015
+Y | p11 | font | 6.13Unproven Treatments- Code – excI 016
+Y | p11 | font | 6.14Sterility and Infertility- Code- ExcI 017
+Y | p11 | number | 7.1 ENTIRE CONTRACT: This policy /prospectus/ proposal form and declaration given by the insured
+Y | p12 | number | 7.2 COMMUNICATION: Every notice or communication to be given or made under this policy shall be
+Y | p12 | number | 7.3 PAYMENT OF PREMIUM: The premium under this policy shall be paid in advance. No receipt for
+Y | p12 | font | 7.4 CONDITION PRECEDENT TO ADMISSION OF LIABILITY:
+Y | p12 | number | 7.5 NOTICE OF CLAIM: Immediate notice of claim with particulars relating to Policy Number, ID Card No.,
+Y | p12 | number | 7.6 CLAIM DOCUMENTS: Final claim along with original Bills/Cash memos/reports, claim form and
+N | p17 | font | Refund by Insurer:
+N | p4 | missed?:numbered | 2) The Bombay Nursing Homes Registration Act, 1949
+N | p4 | missed?:numbered | 3) The Delhi Nursing Home Registration Act, 1953
+N | p4 | missed?:numbered | 6) The Nagaland Health Care Establishments Act, 1997
+N | p4 | missed?:numbered | 7) The Orissa Clinical Establishments (Control and Regulations) Act, 1990
+N | p4 | missed?:numbered | 8) The Punjab State Nursing Home Registration Act, 1991
+N | p4 | missed?:numbered | 9) The West Bengal Clinical Establishment Act, 1950
+Y | p7 | missed?:numbered | 4. EXCLUSIONS: Applicable to Section -1
+N | p7 | missed?:numbered | 1. on account of Intentional self-injury, suicide or attempted suicide
+N | p7 | missed?:numbered | 2. Whilst under the influence of intoxicating liquor or drugs
+N | p7 | missed?:numbered | 4. Directly or indirectly caused by venereal disease(s) or insanity
+Y | p9 | missed?:numbered | 5. Exclusions Applicable to Section-II
+Y | p10 | missed?:caps+numbered | 6. GENERAL EXCLUSIONS:
+Y | p11 | missed?:numbered | 7. Conditions Applicable to Section I and II
+Y | p13 | missed?:numbered | 8. CLAIM SETTLEMENT (provision for Penal Interest):
+Y | p14 | missed?:caps+numbered | 10. MEDICAL RECORDS:
+Y | p14 | missed?:caps | 11.A. MULTIPLEPOLICIES
+Y | p15 | missed?:caps+numbered | 13. ASSOCIATED MEDICAL EXPENSES :
+N | p15 | missed?:numbered | 1. Chemotherapy/Radiotherapy charges
+N | p15 | missed?:numbered | 2. Nebulization
+N | p15 | missed?:numbered | 3. Hemodialysis
+N | p15 | missed?:numbered | 4. PICC line insertion
+N | p15 | missed?:numbered | 5. Catheterization charges
+N | p15 | missed?:numbered | 7. IV charges
+N | p15 | missed?:numbered | 8. Blood transfusion charges
+N | p15 | missed?:numbered | 9. Dialysis
+N | p15 | missed?:numbered | 10. Surgery Charges
+N | p15 | missed?:numbered | 11. OT charges including OT gas, equipment charges
+Y | p15 | missed?:caps+numbered | 15. REPUDIATION:
+Y | p16 | missed?:caps+numbered | 16. GRIEVANCE REDRESSAL:
+Y | p16 | missed?:caps+numbered | 19. FRAUD:
+Y | p17 | missed?:caps+numbered | 20. CANCELLATION CLAUSE:
+Y | p18 | missed?:numbered | 28. Nomination:
+Y | p20 | missed?:font | Appendix I Day care procedures / surgeries
+Y | p20 | missed?:font | A Microsurgical Operations on the Middle Ear
+N | p20 | missed?:font+numbered | 1 Stapedotomy
+N | p20 | missed?:font+numbered | 2 Stapedectomy
+N | p20 | missed?:font+numbered | 3 Revision of a stapedectomy
+N | p20 | missed?:font+numbered | 4 Myringoplasty (Type -I Tympanoplasty
+N | p20 | missed?:font+numbered | 6 Revision of a tympanoplasty
+Y | p20 | missed?:font | B Other operations on the middle & internal ear
+N | p20 | missed?:font+numbered | 7 Myringotomy
+N | p20 | missed?:font+numbered | 8 Removal of a tympanic drain
+N | p20 | missed?:font+numbered | 9 Incision of the mastoid process and middle ear
+N | p20 | missed?:font+numbered | 10 Mastoidectomy
+N | p20 | missed?:font+numbered | 11 Reconstruction of the middle ear
+N | p20 | missed?:font+numbered | 12 Fenestration of the inner ear
+N | p20 | missed?:font+numbered | 13 Revision of a fenestration of the inner ear
+N | p20 | missed?:font+numbered | 14 Incision (opening) and destruction (elimination) of the inner ear
+Y | p20 | missed?:font | C Operations on the nose & the nasal sinuses
+N | p20 | missed?:font+numbered | 15 Excision and destruction of diseased tissue of the nose
+N | p20 | missed?:font+numbered | 16 Operations on the turbinates (nasal concha)
+N | p20 | missed?:font+numbered | 17 Nasal sinus aspiration
+Y | p20 | missed?:font | D Operations on the eyes
+N | p20 | missed?:font+numbered | 18 Incision of tear glands
+N | p20 | missed?:font+numbered | 19 Incision of diseased eyelids
+N | p20 | missed?:font+numbered | 20 Excision and destruction of diseased tissue of the eyelid
+N | p20 | missed?:font+numbered | 21 Operations on the canthus and epicanthusv
+N | p20 | missed?:font+numbered | 22 Corrective surgery for entropion and ectropion
+N | p20 | missed?:font+numbered | 23 Corrective surgery for blepharoptosis
+N | p20 | missed?:font+numbered | 24 Removal of a foreign body from the conjunctiva
+N | p20 | missed?:font+numbered | 25 Removal of a foreign body from the cornea
+N | p20 | missed?:font+numbered | 26 Incision of the cornea
+N | p20 | missed?:font+numbered | 27 Operations for pterygium
+N | p20 | missed?:font+numbered | 31 Operation of cataract
+Y | p20 | missed?:font | E Operations on the skin & subcutaneous tissues
+N | p20 | missed?:font+numbered | 32 Incision of a pilonidal sinus
+N | p20 | missed?:font+numbered | 33 Free skin transplantation, donor site
+N | p20 | missed?:font+numbered | 34 Free skin transplantation, recipient site
+N | p20 | missed?:font+numbered | 35 Revision of skin plasty
+N | p21 | missed?:font+numbered | 40 Chemosurgery to the skin
+Y | p21 | missed?:font | F Operations on the tongue
+N | p21 | missed?:font+numbered | 42 Partial glossectomy
+N | p21 | missed?:font+numbered | 43 Glossectomy
+N | p21 | missed?:font+numbered | 44 Reconstruction of the tongue
+Y | p21 | missed?:font | G Operations on the salivary glands & salivary ducts
+N | p21 | missed?:font+numbered | 47 Resection of a salivary gland
+N | p21 | missed?:font+numbered | 48 Reconstruction of a salivary gland and a salivary duct
+Y | p21 | missed?:font | H Other operations on the mouth & face
+N | p21 | missed?:font+numbered | 50 Incision of the hard and soft palate
+N | p21 | missed?:font+numbered | 51 Excision and destruction of diseased hard and soft palate

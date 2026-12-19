@@ -1,0 +1,300 @@
+# Heading labels for apple-10k.pdf (80 pages). Format:  MARK | pPAGE | SIGNAL | TEXT
+# Replace every ? with Y (this line is a real heading a reader would navigate by) or N (it is not).
+# Detected lines come first; 'missed?' lines were NOT detected: mark Y only if they really are headings.
+# Table-of-contents entries, cover-page lines, running titles and wrapped sentence pieces are N.
+# Numbering gaps: none
+
+N | p1 | size | UNITED STATES
+N | p1 | size | SECURITIES AND EXCHANGE COMMISSION
+N | p1 | size | Washington, D.C. 20549
+N | p1 | size | FORM 10-K
+N | p1 | size | ☒ ANNUAL REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934
+N | p1 | size | ☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934
+N | p1 | size | Apple Inc.
+N | p1 | font | California 94-2404110
+N | p1 | font | One Apple Park Way
+N | p1 | font | Cupertino, California 95014
+Y | p2 | font | DOCUMENTS INCORPORATED BY REFERENCE
+N | p3 | font | Form 10-K
+N | p3 | font | For the Fiscal Year Ended September 27, 2025
+Y | p3 | font | TABLE OF CONTENTS
+N | p3 | font | Part I
+N | p3 | font | Part II
+N | p3 | font | Part III
+N | p3 | font | Part IV
+Y | p4 | font | PART I
+Y | p4 | font | Item 1. Business
+Y | p4 | font | Company Background
+Y | p4 | font | Products
+Y | p4 | font | Mac
+Y | p4 | font | Wearables, Home and Accessories
+Y | p5 | font | Services
+Y | p5 | font | Advertising
+Y | p5 | font | AppleCare
+Y | p5 | font | Cloud Services
+Y | p5 | font | Digital Content
+Y | p5 | font | Payment Services
+Y | p5 | font | Segments
+Y | p5 | font | Markets and Distribution
+Y | p5 | font | Competition
+Y | p6 | font | Supply of Components
+Y | p6 | font | Research and Development
+Y | p6 | font | Intellectual Property
+Y | p7 | font | Business Seasonality and Product Introductions
+Y | p7 | font | Human Capital
+Y | p7 | font | Available Information
+Y | p8 | font | Item 1A. Risk Factors
+Y | p8 | font | Macroeconomic and Industry Risks
+Y | p11 | font | Business Risks
+Y | p15 | font | Legal and Regulatory Compliance Risks
+Y | p18 | font | Financial Risks
+Y | p20 | font | General Risks
+Y | p20 | font | Item 1B. Unresolved Staff Comments
+Y | p20 | font | Item 1C. Cybersecurity
+Y | p20 | font | Item 2. Properties
+Y | p21 | font | Item 3. Legal Proceedings
+Y | p21 | font | Digital Markets Act Investigations
+Y | p21 | font | Department of Justice Lawsuit
+Y | p21 | font | Epic Games
+Y | p21 | font | Other Legal Proceedings
+Y | p21 | font | Item 4. Mine Safety Disclosures
+Y | p22 | font | PART II
+Y | p22 | font | Holders
+Y | p22 | font | Purchases of Equity Securities by the Issuer and Affiliated Purchasers
+Y | p23 | font | Company Stock Performance
+Y | p23 | font | Item 6. [Reserved]
+Y | p24 | font | Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations
+Y | p24 | font | Product, Service and Software Announcements
+Y | p24 | font | Fiscal Period
+Y | p24 | font | Macroeconomic Conditions
+Y | p25 | font | Tariffs and Other Measures
+Y | p25 | font | Segment Operating Performance
+Y | p25 | font | Americas
+Y | p25 | font | Europe
+Y | p25 | font | Greater China
+Y | p25 | font | Japan
+Y | p25 | font | Rest of Asia Pacific
+Y | p27 | font | Gross Margin
+Y | p27 | font | Products Gross Margin
+Y | p27 | font | Services Gross Margin
+Y | p27 | font | Operating Expenses
+Y | p27 | font | Research and Development
+Y | p27 | font | Selling, General and Administrative
+Y | p28 | font | Provision for Income Taxes
+Y | p28 | font | Liquidity and Capital Resources
+Y | p28 | font | Debt
+Y | p28 | font | Leases
+Y | p28 | font | Manufacturing Purchase Obligations
+Y | p28 | font | Other Purchase Obligations
+Y | p28 | font | Deemed Repatriation Tax Payable
+Y | p29 | font | Capital Return Program
+Y | p29 | font | Recent Accounting Pronouncements
+Y | p29 | font | Internal-Use Software
+Y | p29 | font | Disaggregation of Income Statement Expenses
+Y | p29 | font | Income Taxes
+Y | p29 | font | Critical Accounting Estimates
+Y | p29 | font | Uncertain Tax Positions
+Y | p30 | font | Legal and Other Contingencies
+Y | p30 | font | Item 7A. Quantitative and Qualitative Disclosures About Market Risk
+Y | p30 | font | Interest Rate Risk
+Y | p30 | font | Foreign Exchange Rate Risk
+Y | p31 | font | Item 8. Financial Statements and Supplementary Data
+Y | p32 | font | CONSOLIDATED STATEMENTS OF OPERATIONS
+Y | p33 | font | CONSOLIDATED STATEMENTS OF COMPREHENSIVE INCOME
+Y | p34 | font | CONSOLIDATED BALANCE SHEETS
+N | p34 | font | ASSETS:
+N | p34 | font | LIABILITIES AND SHAREHOLDERS’ EQUITY:
+Y | p35 | font | CONSOLIDATED STATEMENTS OF SHAREHOLDERS’ EQUITY
+Y | p36 | font | CONSOLIDATED STATEMENTS OF CASH FLOWS
+Y | p38 | font | Derivative Instruments
+Y | p38 | font | Income Taxes
+Y | p38 | font | Leases
+Y | p38 | font | Note 2 – Revenue
+Y | p39 | font | Note 3 – Earnings Per Share
+Y | p40 | font | Note 4 – Financial Instruments
+Y | p40 | font | Cash, Cash Equivalents and Marketable Securities
+Y | p41 | font | Derivative Instruments and Hedging
+Y | p41 | font | Foreign Exchange Rate Risk
+Y | p41 | font | Interest Rate Risk
+Y | p42 | font | Accounts Receivable
+Y | p42 | font | Trade Receivables
+Y | p42 | font | Vendor Non-Trade Receivables
+Y | p42 | font | Note 5 – Property, Plant and Equipment
+Y | p43 | font | Note 6 – Consolidated Financial Statement Details
+Y | p43 | font | Other Non-Current Assets
+Y | p43 | font | Other Current Liabilities
+Y | p43 | font | Note 7 – Income Taxes
+Y | p43 | font | European Commission State Aid Decision
+Y | p43 | font | Provision for Income Taxes and Effective Tax Rate
+Y | p44 | font | Deferred Tax Assets and Liabilities
+Y | p45 | font | Uncertain Tax Positions
+Y | p45 | font | Note 8 – Leases
+Y | p46 | font | Note 9 – Debt
+Y | p46 | font | Commercial Paper
+Y | p47 | font | Term Debt
+Y | p47 | font | Note 10 – Shareholders’ Equity
+Y | p47 | font | Share Repurchase Program
+Y | p48 | font | Shares of Common Stock
+Y | p48 | font | Note 11 – Share-Based Compensation
+Y | p48 | font | 2022 Employee Stock Plan
+Y | p48 | font | Restricted Stock Units
+Y | p48 | font | Share-Based Compensation
+Y | p49 | font | Note 12 – Commitments, Contingencies and Supply Concentrations
+Y | p49 | font | Unconditional Purchase Obligations
+Y | p49 | font | Contingencies
+Y | p49 | font | Concentrations in the Available Sources of Supply of Materials and Product
+Y | p50 | font | Note 13 – Segment Information and Geographic Data
+Y | p52 | font | Report of Independent Registered Public Accounting Firm
+Y | p52 | font | Opinion on the Financial Statements
+Y | p52 | font | Basis for Opinion
+Y | p52 | font | Critical Audit Matter
+Y | p52 | font | Uncertain Tax Positions
+Y | p54 | font | Report of Independent Registered Public Accounting Firm
+Y | p54 | font | Opinion on Internal Control Over Financial Reporting
+Y | p54 | font | Basis for Opinion
+Y | p54 | font | Definition and Limitations of Internal Control Over Financial Reporting
+Y | p55 | font | Item 9. Changes in and Disagreements with Accountants on Accounting and Financial Disclosure
+Y | p55 | font | Item 9A. Controls and Procedures
+Y | p55 | font | Evaluation of Disclosure Controls and Procedures
+Y | p55 | font | Inherent Limitations over Internal Controls
+Y | p55 | font | Management’s Annual Report on Internal Control over Financial Reporting
+Y | p55 | font | Changes in Internal Control over Financial Reporting
+Y | p57 | font | PART IV
+Y | p57 | font | Item 15. Exhibit and Financial Statement Schedules
+Y | p57 | font | (a) Documents filed as part of this report
+Y | p57 | font | (1) All financial statements
+Y | p57 | font | (2) Financial Statement Schedules
+Y | p57 | font | (3) Exhibits required by Item 601 of Regulation S-K (1)
+Y | p60 | font | Item 16. Form 10-K Summary
+Y | p61 | font | SIGNATURES
+Y | p61 | font | Power of Attorney
+Y | p62 | font | Exhibit 4.1
+Y | p62 | font | DESCRIPTION OF THE REGISTRANT’S SECURITIES
+N | p62 | font | REGISTERED PURSUANT TO SECTION 12 OF THE
+N | p62 | font | SECURITIES EXCHANGE ACT OF 1934
+Y | p62 | font | DESCRIPTION OF COMMON STOCK
+Y | p62 | font | Authorized Capital Stock
+Y | p62 | font | Common Stock
+Y | p62 | font | Fully Paid and Nonassessable
+Y | p62 | font | Voting Rights
+Y | p63 | font | Dividends
+Y | p63 | font | Right to Receive Liquidation Distributions
+Y | p63 | font | No Preemptive or Similar Rights
+Y | p63 | font | Anti-Takeover Provisions of the Articles, Bylaws and California Law
+Y | p63 | font | Listing
+Y | p64 | font | DESCRIPTION OF DEBT SECURITIES
+Y | p64 | font | The Notes
+Y | p64 | font | The 2025 Notes
+Y | p64 | font | The 2026 Notes
+Y | p64 | font | The 2027 Notes
+Y | p64 | font | The 1.375% 2029 Notes
+Y | p64 | font | The 3.050% 2029 Notes
+Y | p65 | font | The 2031 Notes
+Y | p65 | font | The 2042 Notes
+Y | p65 | font | Ranking
+Y | p65 | font | Payment on the Notes
+Y | p66 | font | Payment of Additional Amounts
+Y | p67 | font | Redemption for Tax Reasons
+Y | p68 | font | Optional Redemption
+Y | p69 | font | Covenants
+Y | p69 | font | Consolidation, Merger and Sale of Assets
+Y | p70 | font | Events of Default
+Y | p72 | font | Modification and Waivers
+Y | p74 | font | Discharge, Defeasance and Covenant Defeasance
+Y | p75 | font | Book-Entry and Settlement
+Y | p75 | font | Certificated Notes
+Y | p75 | font | The Trustee for the Notes
+Y | p76 | font | Exhibit 21.1
+Y | p76 | font | Subsidiaries of
+N | p76 | font | Apple Inc.*
+Y | p77 | font | Exhibit 23.1
+Y | p77 | font | Consent of Independent Registered Public Accounting Firm
+Y | p78 | font | Exhibit 31.1
+Y | p78 | font | CERTIFICATION
+Y | p79 | font | Exhibit 31.2
+Y | p79 | font | CERTIFICATION
+Y | p80 | font | Exhibit 32.1
+Y | p80 | font | CERTIFICATIONS OF CHIEF EXECUTIVE OFFICER AND CHIEF FINANCIAL OFFICER
+N | p80 | font | PURSUANT TO
+N | p80 | font | AS ADOPTED PURSUANT TO
+N | p80 | font | SECTION 906 OF THE SARBANES-OXLEY ACT OF 2002
+N | p1 | missed?:font | 0.000% Notes due 2025 — The Nasdaq Stock Market LLC
+N | p1 | missed?:font | 1.625% Notes due 2026 — The Nasdaq Stock Market LLC
+N | p1 | missed?:font | 2.000% Notes due 2027 — The Nasdaq Stock Market LLC
+N | p1 | missed?:font | 1.375% Notes due 2029 — The Nasdaq Stock Market LLC
+N | p1 | missed?:font | 3.050% Notes due 2029 — The Nasdaq Stock Market LLC
+N | p1 | missed?:font | 0.500% Notes due 2031 — The Nasdaq Stock Market LLC
+N | p1 | missed?:font | 3.600% Notes due 2042 — The Nasdaq Stock Market LLC
+N | p3 | missed?:font | Page
+N | p22 | missed?:font | Total Number of Approximate Dollar
+N | p22 | missed?:font | Shares Value of
+N | p22 | missed?:font | Purchased as Part Shares That May Yet Be
+N | p22 | missed?:font | Periods Purchased Share Programs Programs (1)
+Y | p26 | missed?:font | Products and Services Performance
+Y | p26 | missed?:font | Mac
+Y | p26 | missed?:font | Wearables, Home and Accessories
+Y | p26 | missed?:font | Services
+N | p30 | missed?:font | Interest Rate Hypothetical Interest
+N | p31 | missed?:font | Index to Consolidated Financial Statements Page
+N | p32 | missed?:font | Years ended
+N | p33 | missed?:font | Years ended
+N | p35 | missed?:font | Years ended
+N | p36 | missed?:font | Years ended
+Y | p37 | missed?:font | Notes to Consolidated Financial Statements
+Y | p37 | missed?:font | Note 1 – Summary of Significant Accounting Policies
+Y | p37 | missed?:font | Basis of Presentation and Preparation
+Y | p37 | missed?:font | Recently Adopted Accounting Pronouncements
+Y | p37 | missed?:font | Segment Reporting
+Y | p37 | missed?:font | Revenue
+Y | p37 | missed?:font | Share-Based Compensation
+Y | p37 | missed?:font | Cash Equivalents
+Y | p37 | missed?:font | Trade Receivables
+Y | p37 | missed?:font | Marketable Securities
+Y | p37 | missed?:font | Inventories
+Y | p37 | missed?:font | Property, Plant and Equipment
+N | p40 | missed?:font | 2025
+N | p40 | missed?:font | Cash and Current Non-Current
+N | p40 | missed?:font | Adjusted Unrealized Unrealized Fair Cash Marketable Marketable
+N | p40 | missed?:font | Cost Gains Losses Value Equivalents Securities Securities
+N | p40 | missed?:font | 2024
+N | p40 | missed?:font | Cash and Current Non-Current
+N | p40 | missed?:font | Adjusted Unrealized Unrealized Fair Cash Marketable Marketable
+N | p40 | missed?:font | Cost Gains Losses Value Equivalents Securities Securities
+N | p46 | missed?:font | Operating Finance
+N | p47 | missed?:font | Maturities Amount Effective Amount Effective
+N | p48 | missed?:font | Number of Weighted-Average
+N | p48 | missed?:font | RSUs Grant-Date Fair
+N | p50 | missed?:font | 2025
+N | p50 | missed?:font | Greater Rest of
+N | p50 | missed?:font | 2024
+N | p50 | missed?:font | Greater Rest of
+N | p50 | missed?:font | 2023
+N | p50 | missed?:font | Greater Rest of
+Y | p56 | missed?:font | Item 9B. Other Information
+Y | p56 | missed?:font | Insider Trading Arrangements
+Y | p56 | font | Item 9C. Disclosure Regarding Foreign Jurisdictions that Prevent Inspections
+Y | p56 | missed?:font+caps | PART III
+Y | p56 | missed?:font | Item 10. Directors, Executive Officers and Corporate Governance
+Y | p56 | missed?:font | Item 11. Executive Compensation
+Y | p56 | missed?:font | Item 14. Principal Accountant Fees and Services
+N | p57 | missed?:font | Index to Consolidated Financial Statements Page
+N | p57 | missed?:font | Incorporated by Reference
+N | p57 | missed?:font | Filing Date/
+N | p57 | missed?:font | Period End
+N | p58 | missed?:font | Incorporated by Reference
+N | p58 | missed?:font | Filing Date/
+N | p58 | missed?:font | Period End
+N | p58 | missed?:font | Exhibit Number Exhibit Description Form Exhibit Date
+N | p59 | missed?:font | Incorporated by Reference
+N | p59 | missed?:font | Filing Date/
+N | p59 | missed?:font | Period End
+N | p59 | missed?:font | Exhibit Number Exhibit Description Form Exhibit Date
+N | p60 | missed?:font | Incorporated by Reference
+N | p60 | missed?:font | Filing Date/
+N | p60 | missed?:font | Period End
+N | p60 | missed?:font | Exhibit Number Exhibit Description Form Exhibit Date
+N | p61 | missed?:font | Name Title Date
+N | p61 | missed?:caps | TIMOTHY D. COOK
+N | p61 | missed?:caps | KEVAN PAREKH
+N | p61 | missed?:caps | CHRIS KONDO
+N | p61 | missed?:caps | WANDA AUSTIN

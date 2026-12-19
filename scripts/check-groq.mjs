@@ -20,9 +20,6 @@ const raw = vars.GROQ_API_KEY || "";
 const key = raw.replace(/^["']|["']$/g, "");
 const model = (vars.GROQ_MODEL || "llama-3.1-8b-instant").replace(/^["']|["']$/g, "");
 console.log(`GROQ_API_KEY present: ${key ? "yes" : "NO (the line is empty or missing)"}`);
-if (key) {
-  console.log(`  length: ${key.length}, starts with "gsk_": ${key.startsWith("gsk_")}, wrapped in quotes: ${raw !== key}`);
-}
 console.log(`Model: ${model}`);
 if (!key) process.exit(1);
 

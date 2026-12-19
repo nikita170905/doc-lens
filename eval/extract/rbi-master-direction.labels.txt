@@ -1,0 +1,142 @@
+# ASSISTANT LABELS from reading the PDF itself (not from detector output). Borderline sub-labels are ? (ignored). Heading labels for RBI_Master_Direction.pdf (35 pages). Format:  MARK | pPAGE | SIGNAL | TEXT
+# Replace every ? with Y (this line is a real heading a reader would navigate by) or N (it is not).
+# Detected lines come first; 'missed?' lines were NOT detected: mark Y only if they really are headings.
+# Table-of-contents entries, cover-page lines, running titles and wrapped sentence pieces are N.
+# Numbering gaps: none
+
+Y | p1 | font | Master Direction – Credit Card and Debit Card – Issuance and
+N | p1 | font | Conduct Directions, 2022
+Y | p1 | font | CHAPTER – I PRELIMINARY
+Y | p1 | font | 1. Short Title and Commencement
+Y | p1 | font | 2. Applicability
+Y | p2 | font | 3. Definitions
+Y | p4 | font | CHAPTER – II CONDUCT OF CREDIT CARD BUSINESS
+Y | p4 | font | 4. Eligibility
+Y | p5 | font | 5. Governance Framework
+Y | p6 | font | 6. Issue of Credit Cards
+Y | p8 | font | 7. Types of credit cards
+Y | p9 | font | 8. Closure of Credit Card
+Y | p10 | font | 9. Interest rates and other charges
+N | p11 | font | Recognition, Asset Classification and Provisioning pertaining to Advances’ amended
+Y | p11 | font | 10. Billing
+Y | p13 | font | 11. Issue of unsolicited facilities
+Y | p13 | font | 12. Reporting to Credit Information Companies
+Y | p13 | font | 13. Customer Conduct
+Y | p15 | font | CHAPTER – III ISSUE OF DEBIT CARD BY BANKS
+Y | p15 | font | 14. Issue of Debit Card
+Y | p15 | font | 15. Review of operations
+Y | p15 | font | CHAPTER – IV
+N | p15 | font | FORM FACTOR
+Y | p15 | font | 16. Issue of Form Factor
+Y | p16 | font | CHAPTER – V CO-BRANDING ARRANGEMENT
+Y | p16 | font | 17. Issue of Co-branded Cards
+Y | p16 | font | 18. Board approved policy
+Y | p16 | font | 19. Due diligence
+Y | p16 | font | 20. Outsourcing of activities
+Y | p17 | font | 21. Role of co-branding partner entity
+Y | p17 | font | 22. Co-branding with card-issuers
+Y | p17 | font | CHAPTER – VI GENERAL GUIDELINES FOR CREDIT AND DEBIT CARDS
+Y | p17 | font | 23. General Conditions
+Y | p19 | font | 24. Terms and conditions for issue of cards to customers
+Y | p20 | font | 25. Compliance with Other instructions
+Y | p20 | font | 26. Redressal of grievances
+Y | p21 | font | 27. Confidentiality of customer information
+Y | p21 | font | 28. Outsourcing of various services
+Y | p22 | font | 29. Compliance with Know Your Customer (KYC) Norms/Anti-Money Laundering (AML)
+Y | p22 | font | CHAPTER – VII MISCELLANEOUS
+Y | p22 | font | 30. Contents of the Most Important Terms and Conditions
+Y | p24 | font | 31. Disclosure of the MITC - Items to be disclosed in stages:
+Y | p24 | font | CHAPTER – VIII
+N | p24 | font | EXEMPTIONS, INTERPRETATIONS AND REPEAL
+Y | p24 | font | 32. Exemptions
+Y | p24 | font | 33. Interpretations
+Y | p25 | font | 34. Repeal
+N | p26 | font | Circular/Master Direction
+Y | p28 | font | Annex
+Y | p28 | font | Illustration on calculation of Minimum Amount Due (MAD)
+Y | p29 | font | Appendix
+Y | p29 | font | Frequently Asked Questions (FAQs)
+? | p29 | font | Master Direction (MD) - Credit Card and Debit Card – Issuance and Conduct
+N | p29 | font | Directions, 2022
+Y | p29 | font | Query 1. What should a customer do if a credit card is issued without his/her consent
+N | p29 | font | (unsolicited card)?
+Y | p29 | font | Query 2. Can a card be issued to other loan accounts such as overdraft facility, cash
+N | p29 | font | For example, a customer availing an overdraft facility from a bank can be issued a type of
+Y | p30 | font | Query 3. What can be considered as activation of credit card?
+Y | p30 | font | Query 4. In reference to para 8(b) of the MD, can a credit card be considered as ‘used’
+Y | p30 | font | Query 5. Whether consent for activation and closure of a business credit card can be
+Y | p30 | font | Query 6. In case a cardholder makes partial payment, can a card-issuer charge
+Y | p31 | font | Query 7. Whether a credit card-issuer can levy interest on the unpaid
+Y | p31 | font | Query 8. In reference to Para 10(g) and 10(h) of the MD, what are the transactions that
+N | p32 | font | Note: The card-issuers may put in place a suitable mechanism to prevent evergreening of
+Y | p33 | font | Query 10. Can a card-issuer allow a credit card to be used beyond the sanctioned
+Y | p33 | font | Query 11. Whether interest, taxes or any other charges can be considered for
+Y | p33 | font | Query 12. Whether the liability towards credit card dues lies only with the principal
+Y | p33 | font | Query 13. Are card-issuers required to provide an insurance cover on debit and credit
+Y | p34 | font | Query 14. Whether a card-issuer can partner with more than one co-branding partner
+Y | p34 | font | Query 15. Whether a co-branding partner acting as a business correspondent (BC), or
+Y | p34 | font | Query 16. Whether deactivation/blocking of a credit card amounts to closure of the
+Y | p34 | font | Query 17. What is the procedure for filing a complaint against a card issuer?
+N | p1 | missed?:caps | RBI/2022-23/92
+N | p22 | missed?:font | 2002
+N | p25 | missed?:font | No Circular No. Date Subject
+N | p25 | missed?:numbered | 1. DOR.FSD.BC.No.67/24.01. April 23, Electronic Cards for Overdraft
+N | p25 | missed?:numbered | 2. DCBR.BPD.(PCB/RCB). July 16, Guidelines on issue of ATM-cum-debit
+N | p25 | missed?:numbered | 4. DCBR.CO.BPD.(SCB).No.1/ April 30, First Bi-monthly Monetary Policy
+N | p25 | missed?:numbered | 5. DBOD.No.FSD.BC.30/24.01 July 15, Unsolicited Commercial
+N | p25 | missed?:numbered | 6. DBOD.No.FSD.BC.67/24.01 December Issuance of Rupee denominated Co-
+N | p25 | missed?:numbered | 7. DBOD.No.FSD.BC.66/24.01 December Guidelines for issue of Debit Cards by
+N | p25 | missed?:numbered | 8. DBOD.FSD.BC.No.25/24.01 July 9, 2010 Credit Card Operations of Banks
+N | p25 | missed?:numbered | 9. DBOD.No.FSD.BC.45/24.01 September Unsolicited Commercial
+N | p25 | missed?:numbered | 10. DBOD.FSD.BC.23/24.01.01/ July 23, Credit Card Operations of Banks
+N | p26 | missed?:numbered | 11. DBOD.FSD.BC.35/24.01.01 October 19, Unsolicited Commercial
+N | p26 | missed?:numbered | 13. DBOD.FSD.BC.19/24.01.01 July 3, 2007 Unsolicited Commercial
+N | p26 | missed?:numbered | 14. DBOD.FSD.BC.No. November Credit Card Operations by banks
+N | p26 | missed?:numbered | 15. RPCD.CO.RF.BC.No.2/07.0 September Approval for Co-branded Domestic
+N | p26 | missed?:numbered | 16. DBOD.No.FSC.BC.120/24.0 May 12, Credit Card Business of Banks
+N | p26 | missed?:numbered | 17. DBOD.No.FSC.BC.41/24.01 October 30, Issue of Credit/Debit Cards by Banks
+N | p26 | missed?:numbered | 18. DBOD.No.FSC.BC.50/24.01 June 2, Entry of Banks into Domestic Credit
+N | p26 | missed?:numbered | 19. DBOD.No.FSC.BC.152/24.0 December Domestic Credit Card Business of
+N | p26 | missed?:numbered | 20. DBOD.No.FSC.BC.47/C.46 November Entry of Banks into Domestic Credit
+N | p26 | missed?:numbered | 21. DBOD.No.BP(FSC).BC.144/ June 30, Entry of Banks into Domestic Credit
+N | p26 | missed?:font | No Paragraph of the Date Subject
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+N | p35 | missed?:font | Amended vide Circular dated March 07, 2024
+
+# Real headings the detector did not list at all (added from the document):
+Y | p28 | truth | Annex
+Y | p32 | truth | Query 9. Can a cardholder modify the billing cycle of a credit card to any date? If yes, what options are available to the cardholder to carry out the modification?
+? | p6 | truth | (a) Customer Acquisition:
+? | p8 | truth | (b) Underwriting Standards:
+? | p22 | truth | (a) Fees and Charges
+? | p22 | truth | (b) Drawal Limits
+? | p22 | truth | (c) Billing
+? | p23 | truth | (d) Default and Circumstances
+? | p23 | truth | (e) Termination/Revocation of Card Membership
+? | p23 | truth | (f) Loss/Theft/Misuse of Card
+? | p23 | truth | (g) Grievance Redressal and Compensation Framework
+? | p24 | truth | (h) Disclosure
+? | p31 | truth | Scenario 1 – Credit of refund/failed/reversed transaction within the same billing cycle
+? | p31 | truth | Scenario 2 – Credit of refund/failed/reversed transaction post generation of bill but before making payment of the dues
+? | p32 | truth | Scenario 3 – Credit of refund/failed/reversed transaction for which payment has already been made

@@ -1,0 +1,44 @@
+# ASSISTANT DRAFT. Labelled only from the text and page shown in the inspector output, without seeing the PDF.
+# Y = real heading, N = not. Check each line against the PDF before trusting it. Cover lines, table-of-contents entries
+# and running titles were marked N; document titles and definition clauses were marked Y.
+
+N | p1 | font | दि ओरिएण्टल इंश्योिेंस कम्पनी दलदिटेड
+N | p1 | font | THE ORIENTAL INSURANCE COMPANY LIMITED
+N | p1 | size | Regd.Office: Oriental House,A-25/27,AsafAli Road, New Delhi-110002
+N | p1 | font | CIN No.U66010DL1947GOI007158
+Y | p1 | size | UNIVERSAL HEALTH INSURANCE POLICY (GROUP)
+N | p1 | size | UIN: OICHLGP25036V032425
+Y | p1 | font | 1 Section – I HOSPITALISATION EXPENSES
+N | p1 | font | Hospitalisation Benefits Limits
+N | p1 | font | months waiting period)
+Y | p2 | font | 3 DEFINITIONS:
+Y | p2 | number | 3.1 ACCIDENT: is a sudden, unforeseen and involuntary event caused by external, visible and violent means.
+Y | p2 | number | 3.2 AMBULANCE SERVICES: means ambulance service charges reasonably and necessarily incurred in shifting
+Y | p2 | number | 3.3 AYUSH: AYUSH treatment refers to the Medical and/or hospitalisation treatments given under Ayurveda,
+Y | p2 | number | 3.4 ANY ONE ILLNESS: means continuous period of Illness and it includes relapse within 45 days from the date
+Y | p2 | number | 3.5 CASHLESS FACILITY: means a facility extended by the insurer to the insured where the payments of the
+Y | p2 | number | 3.6 CONGENITAL ANOMALY: refers to a condition(s) which is present since birth, and which is abnormal with
+Y | p2 | number | 3.7 CONDITION PRECEDENT: means a policy term or condition upon which the Insurer’s liability under the
+Y | p2 | number | 3.8 DAY CARE CENTRE: means any institution established for day care treatment of illness and / or injuries OR a
+Y | p3 | number | 3.9 DAY CARE TREATMENT: refers to medical treatment, and/or surgical procedure which is:
+Y | p3 | number | 3.10 DEDUCTIBLE: is a cost-sharing requirement under this policy that provides that the Company will not be
+Y | p3 | number | 3.11 DOMICILIARY HOSPITALISATION : means medical treatment for an illness/disease/injury which in the
+Y | p3 | number | 3.12 DENTAL TREATMENT: Dental treatment means a treatment related to teeth or structures supporting
+Y | p3 | number | 3.13 FAMILY: consists of the proposer and any one or more of the family members as mentioned below:
+Y | p3 | number | 3.14 GRACE PERIOD: means the specified period of time immediately following the premium due date during
+Y | p3 | number | 3.15 HOSPITAL/NURSING HOME: means any institution established for in- patient care and day care treatment
+N | p4 | font | *Following are the enactments specified under the schedule of Section 56 of Clinical Establishment
+Y | p4 | number | 3.16 HOSPITALISATION: means admission in a Hospital for a minimum period of twenty four (24) in-patient
+Y | p4 | number | 3.17 INTENSIVE CARE UNIT: means an identified section, ward or wing of a hospital which is under the
+Y | p4 | number | 3.18 INSURED PERSON: means person(s) named in the schedule of the policy.
+Y | p4 | number | 3.19 ILLNESS: means a sickness or a disease or pathological condition leading to the impairment of normal
+Y | p4 | number | 3.22 INJURY: means accidental physical bodily harm excluding illness or disease solely and directly caused by
+Y | p4 | number | 3.23 IN-PATIENT: means an Insured person who is admitted to hospital and stays for at least 24 hours for the
+Y | p4 | number | 3.24 I .D. CARD: means the card issued to the Insured Person by the TPA to avail Cashless facility in the
+Y | p4 | number | 3.25 MEDICAL ADVICE: means any consultation or advice from a Medical Practitioner including the issue of
+Y | p5 | number | 3.26 MEDICAL EXPENSES: means those expenses that an Insured Person has necessarily and actually incurred
+Y | p5 | number | 3.27 MEDICALLY NECESSARY TREATMENT: any treatment, tests, medication, or stay in hospital or part of a
+Y | p5 | number | 3.29 MEDICAL PRACTITIONER: means a person who holds a valid registration from the Medical Council of
+Y | p5 | number | 3.30 NETWORK PROVIDER: means Hospitals or healthcare providers enlisted by an insurer, TPA or jointly by
+Y | p5 | number | 3.31 NON-NETWORK: Any Hospital, day care centre or other provider that is not part of the Network.
+Y | p5 | number | 3.32 NOTIFICATION OF CLAIM: means the process of intimating a claim to the Insurer or TPA through any of
