@@ -1,6 +1,7 @@
 import { readFile, mkdir, writeFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { basename, extname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { pipeline, AutoTokenizer, AutoModelForSequenceClassification } from "@huggingface/transformers";
 import { pdfTextItemsToLayoutItems } from "../public/js/core/pdftext.js";
@@ -24,6 +25,11 @@ function parseArgs(argv) {
     const key = argv[i];
     if (key === "--debug") {
       args.debug = true;
+      i += 1;
+      continue;
+    }
+    if (key === "--no-section") {
+      args.noSection = true;
       i += 1;
       continue;
     }
@@ -118,9 +124,88 @@ function printDebugItem(item, ranked, chunks) {
   }
 }
 
+export function chunkTextForIndex(chunk, includeSection = true) {
+  const indexText = chunk.indexText ?? chunk.text ?? "";
+  if (includeSection || !chunk.section) return indexText;
+  const match = indexText.match(/^\[([^\]]+)\]\s*(.*)$/s);
+  if (!match) return indexText;
+  const parts = match[1].split(" > ");
+  const docOnly = parts[0];
+  return `[${docOnly}] ${match[2]}`;
+}
+
+export async function evaluateItems({ config, gold, chunks, debug = false, includeSection = true, embed = null, rerankScores = null }) {
+  const needsEmbed = config !== "bm25";
+  const needsRerank = config === "hybrid-rerank";
+  const vectors = new Map();
+  if (needsEmbed) {
+    if (!embed) throw new Error(`Embedding model required for config: ${config}`);
+    for (const chunk of chunks) vectors.set(chunk.id, await embed(chunkTextForIndex(chunk, includeSection)));
+  }
+  const bm25 = new BM25();
+  if (config !== "dense") {
+    for (const chunk of chunks) bm25.add(chunk.id, tokenize(chunkTextForIndex(chunk, includeSection)));
+  }
+  const byId = new Map(chunks.map((chunk) => [chunk.id, chunk]));
+
+  const answerableRanks = [];
+  const unanswerable = [];
+  for (const item of gold) {
+    if (!item.answerable) {
+      if (!needsRerank) {
+        unanswerable.push({ id: item.id, doc: item.doc, goldFile: item.goldFile, topRerankScore: null });
+        continue;
+      }
+      const queryVector = await embed(item.question);
+      const denseIds = chunks.map((chunk) => [chunk.id, dot(queryVector, vectors.get(chunk.id))]).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([id]) => id);
+      const sparseIds = bm25.search(tokenize(item.question), 20).map((result) => result.id);
+      const candidates = rrf([denseIds, sparseIds]).slice(0, 20).map((result) => result.id);
+      const passages = candidates.map((id) => byId.get(id).text);
+      if (passages.length) {
+        const scores = await rerankScores(item.question, passages);
+        unanswerable.push({ id: item.id, doc: item.doc, goldFile: item.goldFile, topRerankScore: [...scores].sort((a, b) => b - a)[0] });
+      } else {
+        unanswerable.push({ id: item.id, doc: item.doc, goldFile: item.goldFile, topRerankScore: null });
+      }
+      continue;
+    }
+
+    let denseIds = [];
+    if (needsEmbed) {
+      const queryVector = await embed(item.question);
+      denseIds = chunks
+        .map((chunk) => [chunk.id, dot(queryVector, vectors.get(chunk.id))])
+        .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
+        .slice(0, 20)
+        .map(([id]) => id);
+    }
+    const sparseIds = config !== "dense" ? bm25.search(tokenize(item.question), 20).map((result) => result.id) : [];
+    let rankedIds;
+    if (config === "dense") rankedIds = denseIds;
+    else if (config === "bm25") rankedIds = sparseIds;
+    else rankedIds = rrf([denseIds, sparseIds]).slice(0, 20).map((result) => result.id);
+
+    if (needsRerank) {
+      if (!rerankScores) throw new Error(`Reranker required for config: ${config}`);
+      const passages = rankedIds.slice(0, 20).map((id) => byId.get(id).text);
+      const scores = await rerankScores(item.question, passages);
+      rankedIds = rankedIds.map((id, index) => ({ id, score: scores[index] })).sort((a, b) => b.score - a.score).map((result) => result.id);
+    }
+    const ranked = rankedIds.slice(0, 5).map((id) => byId.get(id)).filter(Boolean);
+    if (debug) printDebugItem(item, ranked, chunks);
+    answerableRanks.push({ item, ranked });
+  }
+  return { answerableRanks, unanswerable };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  console.log(`Evaluator model settings: device=${DEVICE}, dtype=q8`);
+  const config = args["--config"];
+  const needsEmbed = config !== "bm25";
+  const needsRerank = config === "hybrid-rerank";
+  console.log(needsEmbed || needsRerank
+    ? `Evaluator model settings: device=${DEVICE}, dtype=q8`
+    : "Evaluator model settings: config=bm25 (sparse only, no neural models)");
   const goldSets = await loadGoldFiles(resolve("eval/gold"));
   const allGold = goldSets.flatMap((set) => set.items);
   const splitCounts = [...new Set(allGold.map((item) => item.split))].sort().map((split) => (
@@ -140,69 +225,38 @@ async function main() {
   const chunks = [];
   for (const name of pdfNames) chunks.push(...await extractChunks(resolve(corpusDir, name)));
 
-  const extractor = await pipeline("feature-extraction", EMBED_MODEL, { dtype: "q8", revision: EMBED_REVISION, device: DEVICE });
-  const embed = async (text) => cacheVector(EMBED_MODEL, text, async (value) => {
-    const out = await extractor(value, { pooling: "cls", normalize: true });
-    return out.tolist()[0];
-  });
-
-  const vectors = new Map();
-  for (const chunk of chunks) vectors.set(chunk.id, await embed(chunk.indexText));
-
-  const bm25 = new BM25();
-  for (const chunk of chunks) bm25.add(chunk.id, tokenize(chunk.indexText));
-  const byId = new Map(chunks.map((chunk) => [chunk.id, chunk]));
-
-  let rerank;
-  let rerankTokenizer;
-  {
-    rerankTokenizer = await AutoTokenizer.from_pretrained(RERANK_MODEL, { revision: RERANK_REVISION });
-    rerank = await AutoModelForSequenceClassification.from_pretrained(RERANK_MODEL, { dtype: "q8", revision: RERANK_REVISION, device: DEVICE });
-  }
-
-  const answerableRanks = [];
-  const unanswerable = [];
-  for (const item of gold) {
-    if (!item.answerable) {
-      const queryVector = await embed(item.question);
-      const denseIds = chunks.map((chunk) => [chunk.id, dot(queryVector, vectors.get(chunk.id))]).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([id]) => id);
-      const sparseIds = bm25.search(tokenize(item.question), 20).map((result) => result.id);
-      const candidates = rrf([denseIds, sparseIds]).slice(0, 20).map((result) => result.id);
-      const passages = candidates.map((id) => byId.get(id).text);
-      if (passages.length) {
-        const inputs = rerankTokenizer(new Array(passages.length).fill(item.question), { text_pair: passages, padding: true, truncation: true, max_length: 512 });
-        const { logits } = await rerank(inputs);
-        unanswerable.push({ id: item.id, doc: item.doc, goldFile: item.goldFile, topRerankScore: Array.from(logits.data).sort((a, b) => b - a)[0] });
-      } else {
-        unanswerable.push({ id: item.id, doc: item.doc, goldFile: item.goldFile, topRerankScore: null });
-      }
-      continue;
-    }
-    const queryVector = await embed(item.question);
-    const denseIds = chunks
-      .map((chunk) => [chunk.id, dot(queryVector, vectors.get(chunk.id))])
-      .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
-      .slice(0, 20)
-      .map(([id]) => id);
-    const sparseIds = bm25.search(tokenize(item.question), 20).map((result) => result.id);
-    let rankedIds;
-    if (args["--config"] === "dense") rankedIds = denseIds;
-    else if (args["--config"] === "bm25") rankedIds = sparseIds;
-    else rankedIds = rrf([denseIds, sparseIds]).slice(0, 20).map((result) => result.id);
-
-    if (args["--config"] === "hybrid-rerank") {
-      const passages = rankedIds.slice(0, 20).map((id) => byId.get(id).text);
-      const inputs = rerankTokenizer(new Array(passages.length).fill(item.question), { text_pair: passages, padding: true, truncation: true, max_length: 512 });
-      const { logits } = await rerank(inputs);
-      rankedIds = rankedIds.map((id, index) => ({ id, score: logits.data[index] })).sort((a, b) => b.score - a.score).map((result) => result.id);
-    }
-    const ranked = rankedIds.slice(0, 5).map((id) => byId.get(id)).filter(Boolean);
-    if (args.debug) printDebugItem(item, ranked, chunks);
-    answerableRanks.push({
-      item,
-      ranked,
+  let embed = null;
+  if (needsEmbed) {
+    const extractor = await pipeline("feature-extraction", EMBED_MODEL, { dtype: "q8", revision: EMBED_REVISION, device: DEVICE });
+    embed = async (text) => cacheVector(EMBED_MODEL, text, async (value) => {
+      const out = await extractor(value, { pooling: "cls", normalize: true });
+      return out.tolist()[0];
     });
   }
+
+  let rerankScores = null;
+  if (needsRerank) {
+    const rerankTokenizer = await AutoTokenizer.from_pretrained(RERANK_MODEL, { revision: RERANK_REVISION });
+    const rerank = await AutoModelForSequenceClassification.from_pretrained(RERANK_MODEL, { dtype: "q8", revision: RERANK_REVISION, device: DEVICE });
+    rerankScores = async (question, passages) => {
+      if (!passages.length) return [];
+      const inputs = rerankTokenizer(new Array(passages.length).fill(question), { text_pair: passages, padding: true, truncation: true, max_length: 512 });
+      const { logits } = await rerank(inputs);
+      return Array.from(logits.data);
+    };
+  }
+
+  const includeSection = !args.noSection;
+  console.log(`Section prefix in indexText: ${includeSection ? "ON" : "OFF"}`);
+  const { answerableRanks, unanswerable } = await evaluateItems({
+    config,
+    gold,
+    chunks,
+    debug: Boolean(args.debug),
+    includeSection,
+    embed,
+    rerankScores,
+  });
 
   const metrics = metricsFor(answerableRanks);
   const byGoldFile = Object.fromEntries([...new Set(gold.map((item) => item.goldFile))].map((goldFile) => [
@@ -241,16 +295,19 @@ async function main() {
 
   await mkdir(resolve("eval/out"), { recursive: true });
   const docSuffix = args["--doc"] ? `-${basename(args["--doc"], extname(args["--doc"]))}` : "";
+  const ablationSuffix = includeSection ? "" : "-no-section";
   const output = {
     config: args["--config"],
     split: args["--split"],
+    includeSection,
     ...(args["--doc"] ? { doc: args["--doc"] } : {}),
     metrics,
     byGoldFile,
     byDoc,
     unanswerable,
   };
-  await writeFile(resolve("eval/out", `${args["--config"]}-${args["--split"]}${docSuffix}.json`), JSON.stringify(output, null, 2));
+  await writeFile(resolve("eval/out", `${args["--config"]}-${args["--split"]}${docSuffix}${ablationSuffix}.json`), JSON.stringify(output, null, 2));
 }
 
-await main();
+const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+if (isMain) await main();

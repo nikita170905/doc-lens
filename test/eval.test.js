@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { checkHit, relevantChunkIds, recallForItem, unreachableAnswerableItemIds, formatMarkdownTable } from "../eval/eval-core.js";
+import { evaluateItems, chunkTextForIndex } from "../eval/run.mjs";
 import { normalizedQuoteAppears } from "../eval/validate-gold.mjs";
 import { recallAtK, reciprocalRank } from "../eval/metrics.js";
 
@@ -58,4 +59,61 @@ test("Markdown table formatting is deterministic", () => {
   const table = formatMarkdownTable([{ config: "dense", recallAt1: "0.500", recallAt3: "0.600", recallAt5: "0.700", mrr: "0.550", ndcgAt5: "0.580" }]);
   assert.match(table, /^\| Config \|/);
   assert.match(table, /\| dense \| 0\.500 \| 0\.600 \| 0\.700 \| 0\.550 \| 0\.580 \|$/m);
+});
+
+test("bm25 evaluation runs without initializing embedding or reranker models", async () => {
+  const chunks = [
+    { id: "d:1", docId: "d.pdf", page: 1, text: "Alpha fee is 500.", indexText: "[d] Alpha fee is 500." },
+    { id: "d:2", docId: "d.pdf", page: 2, text: "Beta limit is 100.", indexText: "[d] Beta limit is 100." },
+  ];
+  const gold = [
+    { id: "q1", doc: "d.pdf", goldFile: "d.jsonl", question: "What is the Alpha fee?", answerable: true, gold: { page: 1, quote: "Alpha fee is 500." } },
+    { id: "q2", doc: "d.pdf", goldFile: "d.jsonl", question: "What is Gamma?", answerable: false, gold: { page: null, quote: "TO_FILL" } },
+  ];
+  const fail = () => { throw new Error("neural model should not be called"); };
+  const res = await evaluateItems({ config: "bm25", gold, chunks, embed: fail, rerankScores: fail });
+  assert.equal(res.answerableRanks[0].ranked[0].id, "d:1");
+  assert.equal(res.unanswerable[0].topRerankScore, null);
+});
+
+test("dense and hybrid configs do not call reranker, while hybrid-rerank calls both", async () => {
+  const chunks = [
+    { id: "d:1", docId: "d.pdf", page: 1, text: "First passage", indexText: "First passage" },
+    { id: "d:2", docId: "d.pdf", page: 2, text: "Second passage", indexText: "Second passage" },
+  ];
+  const gold = [{ id: "q1", doc: "d.pdf", goldFile: "d.jsonl", question: "Second", answerable: true, gold: { page: 2, quote: "Second passage" } }];
+  const embed = async (t) => (t.includes("First") ? [1, 0] : [0, 1]);
+  const noRerank = () => { throw new Error("reranker should not be called"); };
+
+  const dense = await evaluateItems({ config: "dense", gold, chunks, embed, rerankScores: noRerank });
+  assert.equal(dense.answerableRanks[0].ranked[0].id, "d:2");
+
+  const hybrid = await evaluateItems({ config: "hybrid", gold, chunks, embed, rerankScores: noRerank });
+  assert.equal(hybrid.answerableRanks[0].ranked[0].id, "d:2");
+
+  let reranked = false;
+  const rerank = async (_q, passages) => {
+    reranked = true;
+    return passages.map((p) => (p.includes("First") ? 5 : 1));
+  };
+  const hr = await evaluateItems({ config: "hybrid-rerank", gold, chunks, embed, rerankScores: rerank });
+  assert.equal(reranked, true);
+  assert.equal(hr.answerableRanks[0].ranked[0].id, "d:1");
+});
+
+test("chunkTextForIndex strips section prefix when includeSection is false", () => {
+  const chunk = { section: "Item 1 > Fees", indexText: "[Doc Title > Item 1 > Fees] Body text here." };
+  assert.equal(chunkTextForIndex(chunk, true), "[Doc Title > Item 1 > Fees] Body text here.");
+  assert.equal(chunkTextForIndex(chunk, false), "[Doc Title] Body text here.");
+});
+
+test("checkHit matches table_row quotes with pipe separators treated as spaces", () => {
+  const item = {
+    doc: "report.pdf",
+    gold: { page: 4, quote: "Net total\n$\n12,345" },
+  };
+  const tableChunk = { id: "report:1", docId: "report.pdf", page: 4, text: "Net total | $ 12,345 | $ 10,000" };
+  const wrongChunk = { id: "report:2", docId: "report.pdf", page: 4, text: "Gross total | $ 12,345 | $ 10,000" };
+  assert.equal(checkHit(tableChunk, item).hit, true);
+  assert.equal(checkHit(wrongChunk, item).hit, false);
 });

@@ -169,3 +169,53 @@ wrapped all-caps or lowercase heading lines merged into one heading; a distinct-
 | hybrid-rerank | 0.625 [0.375, 0.875] | 0.813 [0.625, 1.000] | 0.813 [0.625, 1.000] | 0.719 [0.531, 0.906] | 0.743 [0.556, 0.914] |
 
 Unreachable items: none. Strict gate (14, 13, 13, 13): dense is one item short (ohp-8 lost, ohp-13 regained); bm25 and hybrid are above it. Policy extraction after v5: precision 64.4% because list items such as '1 Stapedotomy' (page 20) became headings; fixed in v6 (bare-number list items need a title-like form), not yet re-scored.
+
+
+## Phase 3 — Expanded dev set (n = 43 answerable items, `nasa.jsonl` separated to `eval/gold-ocr/`)
+
+Main gold set: 77 records (72 answerable: `dev=43`, `test=29`; 5 unanswerable). `node eval/validate-gold.mjs`: **80 passed, 0 failed**.
+
+### BM25 section ON vs OFF ablation (`dev` split, `n = 43`)
+
+| Config | Section | Recall@1 | Recall@3 | Recall@5 | MRR | nDCG@5 | Hits in top 5 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `bm25` | ON | 0.663 [0.523, 0.791] | 0.744 [0.605, 0.860] | 0.791 [0.674, 0.907] | 0.722 [0.591, 0.845] | 0.737 [0.612, 0.856] | 34 of 43 |
+| `bm25` | OFF (`--no-section`) | 0.640 [0.500, 0.779] | 0.721 [0.581, 0.837] | 0.744 [0.605, 0.860] | 0.700 [0.566, 0.828] | 0.711 [0.581, 0.837] | 32 of 43 |
+
+Unreachable items (both runs): `aapl-p2-01`, `aapl-p2-02`, `aapl-p2-04`, `aapl-p2-05`.
+Per-document BM25 section ON → OFF drops: `oriental-health-policy.pdf` Recall@5 `1.000 → 0.800`; `rbi.pdf` Recall@5 `1.000 → 0.833`.
+Neural configs (`dense`, `hybrid`, `hybrid-rerank`) not run in the offline sandbox (`ENOTFOUND huggingface.co`).
+
+
+### Neural configs + section ON/OFF ablation (`dev` split, `n = 43`, owner's local run)
+
+| Config | Section | Recall@1 | Recall@3 | Recall@5 | MRR | nDCG@5 | Hits in top 5 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `dense` | ON | 0.442 `[0.302, 0.593]` | 0.663 `[0.512, 0.802]` | 0.744 `[0.605, 0.860]` | 0.585 `[0.453, 0.713]` | 0.622 `[0.494, 0.745]` | 32 of 43 |
+| `dense` | OFF | 0.512 `[0.372, 0.663]` | 0.651 `[0.512, 0.791]` | 0.744 `[0.605, 0.860]` | 0.630 `[0.498, 0.763]` | 0.652 `[0.527, 0.779]` | 32 of 43 |
+| `hybrid` | ON | 0.535 `[0.395, 0.686]` | 0.756 `[0.628, 0.884]` | 0.791 `[0.674, 0.907]` | 0.680 `[0.552, 0.802]` | 0.706 `[0.585, 0.824]` | 34 of 43 |
+| `hybrid` | OFF | 0.593 `[0.442, 0.733]` | 0.767 `[0.628, 0.884]` | 0.767 `[0.628, 0.884]` | 0.694 `[0.558, 0.814]` | 0.713 `[0.576, 0.835]` | 33 of 43 |
+| `hybrid-rerank` | ON | 0.605 `[0.465, 0.744]` | 0.791 `[0.651, 0.907]` | 0.791 `[0.651, 0.907]` | 0.717 `[0.581, 0.837]` | 0.736 `[0.605, 0.852]` | 34 of 43 |
+| `hybrid-rerank` | OFF | 0.628 `[0.488, 0.767]` | 0.767 `[0.628, 0.884]` | 0.791 `[0.651, 0.907]` | 0.727 `[0.593, 0.849]` | 0.743 `[0.610, 0.859]` | 34 of 43 |
+
+Unreachable items (all 6 runs): `aapl-p2-01`, `aapl-p2-02`, `aapl-p2-04`, `aapl-p2-05`.
+Top rerank scores for unanswerable items (`hybrid-rerank`, ON / OFF): `aapl-14` `-1.096 / -1.241`, `ohp-15` `+3.563 / +3.358`, `tbt-7` `-0.018 / -0.017`.
+Finding: section prefixes helped `bm25` (+0.047 R@5, +0.022 MRR) and hurt `dense` (-0.045 MRR); `hybrid-rerank` was slightly higher in MRR with section OFF (0.727 vs 0.717).
+
+
+### After Task 4 (`eval/eval-core.js` pipe normalization for table rows, `n = 43` dev)
+
+| Config | Section | Recall@1 | Recall@3 | Recall@5 | MRR | nDCG@5 | Hits in top 5 | Unreachable |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `bm25` | ON | 0.686 `[0.558, 0.814]` | 0.791 `[0.674, 0.907]` | 0.837 `[0.721, 0.930]` | 0.757 `[0.637, 0.872]` | 0.775 `[0.661, 0.883]` | 36 of 43 | none |
+| `bm25` | OFF | 0.663 `[0.523, 0.791]` | 0.767 `[0.628, 0.884]` | 0.814 `[0.698, 0.930]` | 0.739 `[0.615, 0.857]` | 0.758 `[0.636, 0.871]` | 35 of 43 | none |
+
+| `dense` | ON | 0.442 `[0.302, 0.593]` | 0.663 `[0.512, 0.802]` | 0.744 `[0.605, 0.860]` | 0.585 `[0.453, 0.713]` | 0.622 `[0.494, 0.745]` | 32 of 43 | none |
+| `dense` | OFF | 0.512 `[0.372, 0.663]` | 0.651 `[0.512, 0.791]` | 0.744 `[0.605, 0.860]` | 0.630 `[0.498, 0.763]` | 0.652 `[0.527, 0.779]` | 32 of 43 | none |
+| `hybrid` | ON | 0.535 `[0.395, 0.686]` | 0.802 `[0.686, 0.907]` | 0.837 `[0.721, 0.930]` | 0.700 `[0.589, 0.816]` | 0.732 `[0.622, 0.841]` | 36 of 43 | none |
+| `hybrid` | OFF | 0.593 `[0.442, 0.733]` | 0.767 `[0.628, 0.884]` | 0.791 `[0.674, 0.907]` | 0.700 `[0.570, 0.822]` | 0.723 `[0.597, 0.841]` | 34 of 43 | none |
+| `hybrid-rerank` | ON | 0.605 `[0.465, 0.744]` | 0.814 `[0.698, 0.930]` | 0.814 `[0.698, 0.930]` | 0.729 `[0.601, 0.849]` | 0.751 `[0.626, 0.864]` | 35 of 43 | none |
+| `hybrid-rerank` | OFF | 0.628 `[0.488, 0.767]` | 0.791 `[0.651, 0.907]` | 0.814 `[0.698, 0.930]` | 0.738 `[0.610, 0.855]` | 0.758 `[0.635, 0.873]` | 35 of 43 | none |
+
+Unanswerable top rerank scores (`hybrid-rerank`, ON / OFF): `aapl-14` `-1.096 / -1.241`, `ohp-15` `+3.563 / +3.358`, `tbt-7` `-0.018 / -0.017`.
+Finding (all 8 dev runs, 0 unreachable): section prefixes helped `bm25` (R@5 `0.837` vs `0.814`, MRR `0.757` vs `0.739`) and `hybrid` (R@5 `0.837` vs `0.791`, `36/43` vs `34/43` hits), while section OFF improved `dense` MRR (`0.630` vs `0.585`) and slightly improved `hybrid-rerank` MRR (`0.738` vs `0.729`).

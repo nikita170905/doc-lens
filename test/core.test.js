@@ -19,6 +19,27 @@ test("normalizeForMatch folds quotes, dashes, zero-width and case", () => {
   assert.equal(normalizeForMatch("  \u201CHello\u201D\u2014World\u200B  "), '"hello"-world');
 });
 
+test("quote matching handles line-wrap hyphens as both joined and hyphenated forms without breaking real hyphens", () => {
+  assert.equal(normalizeForMatch("pre- trained model"), "pre- trained model");
+  assert.equal(normalizeForMatch("pre-trained model"), "pre-trained model");
+  assert.equal(normalizeForMatch("alpha - beta"), "alpha - beta");
+  assert.equal(normalizeForMatch("10- year term"), "10- year term");
+  const lines = [
+    { text: "bidirectional architec-", page: 1, bbox: [0, 0, 1, 1] },
+    { text: "tures using pre-", page: 1, bbox: [0, 2, 1, 3] },
+    { text: "trained weights.", page: 1, bbox: [0, 4, 1, 5] },
+  ];
+  const hit = locateQuote(lines, "bidirectional architectures using pre-trained weights");
+  assert.equal(hit.exact, true);
+  assert.equal(hit.lines.length, 3);
+  const onlyRealHyphen = locateQuote(lines.slice(1), "using pre-trained weights");
+  assert.equal(onlyRealHyphen.exact, true);
+  assert.equal(onlyRealHyphen.lines.length, 2);
+  const joinedOnly = locateQuote(lines.slice(0, 2), "bidirectional architectures");
+  assert.equal(joinedOnly.exact, true);
+  assert.equal(joinedOnly.lines.length, 2);
+});
+
 test("BM25 ranks exact-term documents first and respects filters", () => {
   const bm = new BM25();
   bm.add("a", tokenize("research and development expenses increased"));

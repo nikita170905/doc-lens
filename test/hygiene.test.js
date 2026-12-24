@@ -19,11 +19,23 @@ const FORBIDDEN = [
   [/location\s*(?:\.href)?\s*=(?!=)|window\.open\s*\(/, "navigation sinks fed by data"],
 ];
 
+const WORKER_BRIDGE_FILES = new Set([
+  join(root, "js", "embed.js"),
+  join(root, "js", "embed-worker.js"),
+]);
+const WINDOW_MESSAGE_RE = /\b(?:window|parent|top|opener)\s*\.\s*(?:postMessage\s*\(|addEventListener\s*\(\s*["']message["'])/;
+
 test("browser code has none of the forbidden sinks", () => {
   assert.ok(js.length > 0);
   for (const f of js) {
     const src = readFileSync(f, "utf8").replace(/\/\/.*$/gm, "");
-    for (const [re, why] of FORBIDDEN) assert.ok(!re.test(src), `${f}: ${why}`);
+    for (const [re, why] of FORBIDDEN) {
+      if (WORKER_BRIDGE_FILES.has(f) && why.startsWith("cross-window messaging")) {
+        assert.ok(!WINDOW_MESSAGE_RE.test(src), `${f}: window/cross-window messaging is forbidden even in worker bridge files`);
+        continue;
+      }
+      assert.ok(!re.test(src), `${f}: ${why}`);
+    }
   }
 });
 

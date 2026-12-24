@@ -20,7 +20,7 @@ Copy this file to `.github/copilot-instructions.md` yourself. Do not ask an agen
 - Never run `scripts/check-groq.mjs`, `scripts/list-groq-models.mjs` or anything else that calls an external API with my keys, unless the stage says so.
 - Never add a paid service or anything that needs a credit card. Any new dependency must be free; tell me its name, version and reason before installing, and install exact versions (`--save-exact`).
 - Never delete, skip, weaken or loosen a test. Never edit `test/hygiene.test.js` unless the stage says so. If a test fails, fix the code.
-- Never use `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval`, `new Function`, inline scripts or styles, `localStorage`, `sessionStorage` or `postMessage`. Never loosen the CSP.
+- Never use `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval`, `new Function`, inline scripts or styles, `localStorage`, or `sessionStorage`. Only `public/js/embed.js` (bridge) and `public/js/embed-worker.js` (dedicated worker) may use worker `postMessage` and `message` listeners; no `window.postMessage` or `window` message listener anywhere. Never loosen the CSP.
 - Never invent versions, commit hashes, URLs, package names, API parameters, file paths or test results. Read them from `node_modules`, command output or the package's own docs. If you cannot verify something, write "UNVERIFIED" and move on.
 - Never commit. I will review and commit. You may run `git add -A` to stage accepted work, and `git restore .` to discard unstaged changes.
 

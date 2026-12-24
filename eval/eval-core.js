@@ -1,13 +1,49 @@
 import { normalizeForMatch } from "../public/js/core/text.js";
 import { recallAtK } from "./metrics.js";
 
+// Primary evidence remains backward-compatible with the original schema.
+// valid_pages contains only additional, independently verified physical PDF pages.
+export function goldEvidence(item) {
+  const gold = item?.gold ?? {};
+  const evidence = [];
+  if (Number.isInteger(gold.page) && typeof gold.quote === "string" && gold.quote !== "TO_FILL") {
+    evidence.push({ page: gold.page, quote: gold.quote, primary: true });
+  }
+  if (Array.isArray(gold.valid_pages)) {
+    for (const entry of gold.valid_pages) {
+      if (
+        Number.isInteger(entry?.page)
+        && typeof entry?.quote === "string"
+        && entry.quote.length > 0
+        && entry.quote !== "TO_FILL"
+      ) {
+        evidence.push({ page: entry.page, quote: entry.quote, primary: false });
+      }
+    }
+  }
+  return evidence;
+}
+
 export function checkHit(chunk, item) {
   const chunkDoc = chunk?.doc ?? chunk?.docId;
-  const quote = normalizeForMatch(item?.gold?.quote ?? "");
   const docOk = Boolean(chunkDoc && item?.doc && chunkDoc === item.doc);
-  const pageOk = Boolean(chunk && item?.gold && chunk.page === item.gold.page);
-  const quoteOk = Boolean(chunk && quote.length > 0 && normalizeForMatch(chunk.text ?? "").includes(quote));
-  return { docOk, pageOk, quoteOk, hit: docOk && pageOk && quoteOk };
+  const evidence = goldEvidence(item);
+  const pageEvidence = evidence.filter((entry) => entry.page === chunk?.page);
+  const pageOk = pageEvidence.length > 0;
+  const norm = (s) => normalizeForMatch(String(s ?? "").replace(/\|/g, " "));
+  const chunkText = norm(chunk?.text);
+  const matchedEvidence = pageEvidence.find((entry) => (
+    norm(entry.quote).length > 0
+    && chunkText.includes(norm(entry.quote))
+  ));
+  const quoteOk = Boolean(matchedEvidence);
+  return {
+    docOk,
+    pageOk,
+    quoteOk,
+    hit: docOk && pageOk && quoteOk,
+    matchedPage: matchedEvidence?.page ?? null,
+  };
 }
 
 export function relevantChunkIds(item, chunks) {

@@ -18,6 +18,41 @@ export function normalizeForMatch(s) {
     .toLowerCase();
 }
 
+const LETTER_RE = /\p{L}/u;
+
+// Finds `quote` in normalized `source`, allowing a line-wrap hyphen ("letter- space letter")
+// in `source` to match either joined ("architectures") or hyphenated ("pre-trained") in `quote`.
+// Never allows a non-wrapped real hyphen ("pre-trained") to match "pretrained".
+export function findQuoteMatch(source, quote) {
+  if (!quote) return null;
+  const direct = source.indexOf(quote);
+  if (direct >= 0) return { start: direct, end: direct + quote.length };
+  if (!/\p{L}-\s+\p{L}/u.test(source)) return null;
+  for (let start = 0; start < source.length; start++) {
+    let i = start;
+    let j = 0;
+    while (i < source.length && j < quote.length) {
+      if (source[i] === "-" && i > 0 && LETTER_RE.test(source[i - 1])) {
+        let k = i + 1;
+        while (k < source.length && source[k] === " ") k++;
+        if (k > i + 1 && k < source.length && LETTER_RE.test(source[k])) {
+          if (quote[j] === "-") j++;
+          i = k;
+          continue;
+        }
+      }
+      if (source[i] === quote[j]) { i++; j++; continue; }
+      break;
+    }
+    if (j === quote.length) return { start, end: i };
+  }
+  return null;
+}
+
+export function matchesQuote(source, quote) {
+  return findQuoteMatch(normalizeForMatch(source), normalizeForMatch(quote)) !== null;
+}
+
 // Tokenizer that keeps financial tokens intact: r&d, $4.5b, 12.5%, 10-k/a, 1a.
 export function tokenize(text) {
   const out = [];

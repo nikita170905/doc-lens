@@ -78,7 +78,8 @@ h2 { font-size: 18px; }
 .source-quote { margin: 0 0 var(--s3); padding: var(--s2) var(--s3); background: var(--highlight); color: var(--ink); font: 15px/1.5 var(--serif); border-radius: var(--radius-paper); }
 .source-quote[hidden] { display: none; }
 .page-wrap { position: relative; overflow-x: auto; }
-.page-wrap canvas { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); }
+.page-frame { position: relative; display: inline-block; max-width: 100%; line-height: 0; border: 1px solid var(--rule); }
+.page-wrap canvas { display: block; max-width: 100%; height: auto; }
 .hl { position: absolute; background: var(--highlight); mix-blend-mode: multiply; opacity: 0.75; pointer-events: none; }
 .challenge { position: fixed; right: var(--s4); bottom: var(--s4); }
 

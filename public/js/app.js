@@ -6,7 +6,7 @@ import { loadPdf, UserError } from "./ingest.js";
 import { embedDocuments, embedQuery, rerank } from "./embed.js";
 import { Index } from "./retrieve.js";
 import { answer } from "./ask.js";
-import { highlightVerticalExtent } from "./core/highlight.js";
+import { highlightVerticalExtent, highlightPercentRect } from "./core/highlight.js";
 import { INGEST } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
@@ -47,6 +47,7 @@ function renderDocs() {
 
 async function addFile(file) {
   const id = `d${state.nextDoc++}`;
+  const t0 = performance.now();
   const progress = (t) => { $("progress").textContent = t; };
   try {
     const parsed = await loadPdf(file, id, progress);
@@ -65,6 +66,7 @@ async function addFile(file) {
     docs.set(id, { id, title: parsed.title, pdf: parsed.pdf, pages: parsed.pages, chunks: parsed.chunks.length });
     renderDocs();
     progress(`Added ${parsed.title}.`);
+    console.info("indexing timing", { ms: Math.round(performance.now() - t0), pages: parsed.pages, chunks: parsed.chunks.length });
   } catch (e) {
     progress("");
     if (!(e instanceof UserError)) console.error("addFile failed", e);
@@ -112,22 +114,25 @@ async function openSource(i) {
     const page = await doc.pdf.getPage(c.chunk.page);
     const base = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({ scale: Math.min(2, Math.max(0.6, (wrap.clientWidth || 420) / base.width)) });
+    const frame = h("div", { class: "page-frame" });
     const canvas = h("canvas");
     canvas.width = Math.floor(viewport.width);
     canvas.height = Math.floor(viewport.height);
-    wrap.append(canvas);
+    frame.append(canvas);
+    wrap.append(frame);
     await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
     for (const l of c.highlight) {
       if (l.page !== c.chunk.page) continue;
       const [baseline, top] = highlightVerticalExtent(l.bbox[1], l.fontSize);
       const [x1, y1] = viewport.convertToViewportPoint(l.bbox[0], baseline);
       const [x2, y2] = viewport.convertToViewportPoint(l.bbox[2], top);
+      const rect = highlightPercentRect(x1, y1, x2, y2, viewport.width, viewport.height);
       const hl = h("div", { class: "hl" });
-      hl.style.left = `${Math.min(x1, x2)}px`;
-      hl.style.top = `${Math.min(y1, y2)}px`;
-      hl.style.width = `${Math.abs(x2 - x1)}px`;
-      hl.style.height = `${Math.abs(y2 - y1)}px`;
-      wrap.append(hl);
+      hl.style.left = rect.left;
+      hl.style.top = rect.top;
+      hl.style.width = rect.width;
+      hl.style.height = rect.height;
+      frame.append(hl);
     }
   } catch (error) {
     console.error("source page render failed", error.name, error.message);
@@ -145,8 +150,10 @@ async function onAsk(ev) {
   state.busy = true;
   $("ask-btn").disabled = true;
   $("answer").replaceChildren(h("p", { class: "summary", role: "status" }, "Finding passages and checking claims"));
+  const t0 = performance.now();
   try {
     renderAnswer(await answer(question, index, { embedQuery, rerank }, state.getToken));
+    console.info("ask timing", { ms: Math.round(performance.now() - t0) });
   } catch (e) {
     $("answer").replaceChildren();
     say(e instanceof api.ApiError || e instanceof Error ? e.message : "Something went wrong. Try again.");

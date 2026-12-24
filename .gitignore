@@ -22,6 +22,7 @@ eval/corpus/*.pdf
 !eval/corpus/test-bank-terms.pdf
 !eval/corpus/test-injection.pdf
 !eval/corpus/test-generic-tables.pdf
+_unused_review/
 
 # OS noise
 .DS_Store

@@ -1,4 +1,4 @@
-import { normalizeForMatch } from "./text.js";
+import { normalizeForMatch, matchesQuote } from "./text.js";
 import { verifyNumbers } from "./numeric.js";
 import { checkTableClaim } from "./table.js";
 
@@ -6,7 +6,7 @@ import { checkTableClaim } from "./table.js";
 // v1 does not run an entailment (NLI) model: a real quote with the wrong meaning can still pass.
 export function assessClaim(claim, evidenceTexts, tables = []) {
   const nq = normalizeForMatch(claim.quote || "");
-  const quoteOk = nq.length >= 8 && evidenceTexts.some((t) => normalizeForMatch(t).includes(nq));
+  const quoteOk = nq.length >= 8 && evidenceTexts.some((t) => matchesQuote(t, nq));
   const numeric = verifyNumbers(claim.text, evidenceTexts.join(" "));
   const missing = numeric.missing.join(", ");
   const tableChecks = tables.map((table) => checkTableClaim(claim.text, table));

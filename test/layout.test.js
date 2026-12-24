@@ -105,7 +105,7 @@ test("buildChunks carries header and cells on table rows", () => {
   assert.deepEqual(rows[1].table, { header: ["Metric", "Starter", "Advanced"], cells: ["Storage", "18", "36"] });
 });
 
-test("buildChunks right-aligns short row headers and uses an empty header when absent", () => {
+test("buildChunks matches short rows to headers by position and uses an empty header when absent", () => {
   const aligned = buildChunks({
     docId: "synthetic",
     docTitle: "Synthetic",
@@ -116,7 +116,7 @@ test("buildChunks right-aligns short row headers and uses an empty header when a
     ]),
   }).filter((chunk) => chunk.type === "table_row");
   assert.deepEqual(aligned[0].table, {
-    header: ["Starter", "Advanced", "Premium"],
+    header: ["Metric", "Starter", "Advanced"], // 12 and 24 are printed under Starter and Advanced
     cells: ["Requests", "12", "24"],
   });
 
@@ -134,4 +134,76 @@ test("long paragraphs split only at line ends that finish a sentence", () => {
   const chunks = buildChunks({ docId: "d", docTitle: "T", lines: groupLines(items), maxChars: 300 });
   assert.ok(chunks.length > 1);
   for (const c of chunks) assert.match(c.text, /properly\.$/);
+});
+
+const rowsOf = (items) => buildChunks({ docId: "d", docTitle: "T", lines: groupLines(items) }).filter((c) => c.type === "table_row");
+const grid = (y, ...cells) => cells.flatMap((s, i) => (s === null ? [] : [item(s, i * 150, y)]));
+const header = (y) => grid(y, "Metric", "Starter", "Advanced", "Premium", "Elite");
+
+for (const [where, cells, expected] of [
+  ["first", ["Seats", null, "7", "9", "11"], /Advanced: 7; Premium: 9; Elite: 11/],
+  ["middle", ["Seats", "5", null, "9", "11"], /Starter: 5; Premium: 9; Elite: 11/],
+  ["last", ["Seats", "5", "7", "9", null], /Starter: 5; Advanced: 7; Premium: 9/],
+]) {
+  test(`a row missing its ${where} value keeps each value under its own header`, () => {
+    const rows = rowsOf([...header(700), ...grid(680, "Requests", "12", "24", "36", "48"), ...grid(660, ...cells)]);
+    assert.match(rows.find((r) => r.text.startsWith("Seats")).indexText, expected);
+  });
+}
+
+test("dashes and bracketed currency count as table values", () => {
+  const rows = rowsOf([
+    ...grid(700, "Item", "2025", "2024", "2023"),
+    ...grid(680, "Other", "\u2014", "\u2014", "41"),
+    ...grid(660, "Loss", "$(12)", "$(15)", "$(19)"),
+  ]);
+  assert.deepEqual(rows.map((r) => r.table.cells[0]), ["Other", "Loss"]);
+});
+
+test("a short label inside a table keeps the header", () => {
+  const rows = rowsOf([
+    ...header(700),
+    ...grid(680, "Requests", "12", "24", "36", "48"),
+    ...grid(660, "Storage", "1", "2", "3", "4"),
+    item("Usage limits:", 0, 640),
+    ...grid(620, "Seats", "5", "6", "7", "8"),
+  ]);
+  assert.equal(rows.at(-1).table.header[1], "Starter");
+});
+
+test("a number joined to its title is still a numbered heading", () => {
+  const lines = classifyLines(groupLines([item("6.14Sterility Treatment", 50, 700), item("This is ordinary body text that follows the heading above it.", 50, 680)]));
+  assert.equal(lines[0].kind, "heading");
+});
+
+test("an unlabelled header and a blank value do not shift columns when the counts happen to match", () => {
+  const rows = rowsOf([
+    ...grid(700, null, "2025", "2024", "2023"),
+    ...grid(680, "Requests", "12", "24", "36"),
+    ...grid(660, "Seats", "5", null, "9"),
+  ]);
+  assert.match(rows[1].indexText, /2025: 5; 2023: 9/);
+});
+
+test("an explicit space item between tightly justified items preserves the word space", () => {
+  const lines = groupLines([
+    { str: "emergency repair", x: 100, y: 700, w: 90, h: 11, fontSize: 11, page: 1 },
+    { str: " ", x: 190, y: 700, w: 1.6, h: 11, fontSize: 11, page: 1 },
+    { str: "work by", x: 191.6, y: 700, w: 40, h: 11, fontSize: 11, page: 1 },
+  ]);
+  assert.equal(lines[0].text, "emergency repair work by");
+});
+
+test("subscripts and superscripts on the same formula stay on one line in x order", () => {
+  const lines = groupLines([
+    { str: "sim(q, p) = E", x: 120, y: 675.4, w: 63, h: 10.9, fontSize: 10.9, page: 1 },
+    { str: "Q", x: 183.7, y: 673.7, w: 6, h: 8.0, fontSize: 8.0, page: 1 },
+    { str: "(q)", x: 190.9, y: 675.4, w: 12, h: 10.9, fontSize: 10.9, page: 1 },
+    { str: "\u1D40", x: 203.5, y: 679.9, w: 5, h: 8.0, fontSize: 8.0, page: 1 },
+    { str: "E", x: 209.6, y: 675.4, w: 7, h: 10.9, fontSize: 10.9, page: 1 },
+    { str: "P", x: 217.6, y: 673.7, w: 5, h: 8.0, fontSize: 8.0, page: 1 },
+    { str: "(p).", x: 224.6, y: 675.4, w: 16, h: 10.9, fontSize: 10.9, page: 1 },
+  ]);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].text, "sim(q, p) = EQ(q)\u1D40EP (p).");
 });

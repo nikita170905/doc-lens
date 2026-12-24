@@ -131,3 +131,17 @@ test("K16 a narrow river that is shifted from row to row is not a gutter", () =>
   }
   assert.ok(cellCounts(items).every((n) => n === 2));
 });
+
+test("K17 a 14pt academic-paper gutter at 10.9pt font size is still detected as two columns", () => {
+  const items = [];
+  for (let i = 0; i < 12; i++) {
+    items.push(
+      { str: sentence("L", i), x: 72, y: 720 - i * 13, w: 220, h: 10.9, fontSize: 10.9, page: 1 },
+      { str: sentence("R", i), x: 306, y: 720 - i * 13, w: 220, h: 10.9, fontSize: 10.9, page: 1 },
+    );
+  }
+  const lines = L.groupLines(items);
+  assert.ok(lines.every((l) => l.cells.length === 1));
+  assert.equal(lines[0].text.startsWith("L0"), true);
+  assert.equal(lines[12].text.startsWith("R0"), true);
+});

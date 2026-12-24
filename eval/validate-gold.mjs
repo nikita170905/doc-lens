@@ -12,6 +12,20 @@ export function normalizedQuoteAppears(text, quote) {
   return normalizedQuote.length > 0 && normalizedText.includes(normalizedQuote);
 }
 
+export function goldEvidenceEntries(item) {
+  if (!item?.answerable) return [];
+  const entries = [];
+  if (Number.isInteger(item.gold?.page) && typeof item.gold?.quote === "string") {
+    entries.push({ page: item.gold.page, quote: item.gold.quote, primary: true });
+  }
+  if (Array.isArray(item.gold?.valid_pages)) {
+    for (const entry of item.gold.valid_pages) {
+      entries.push({ page: entry.page, quote: entry.quote, primary: false });
+    }
+  }
+  return entries;
+}
+
 async function extractPageTexts(pdfPath) {
   const bytes = await readFile(pdfPath);
   const pdf = await pdfjs.getDocument({
@@ -37,6 +51,8 @@ async function main() {
   const corpusDir = resolve("eval/corpus");
   const goldFiles = (await readdir(goldDir)).filter((name) => name.endsWith(".jsonl")).sort();
   const pagesByDoc = new Map();
+  let passed = 0;
+  let failed = 0;
   for (const goldFile of goldFiles) {
     console.log(`Gold file: ${goldFile}`);
     const raw = await readFile(resolve(goldDir, goldFile), "utf8");
@@ -51,11 +67,31 @@ async function main() {
         pagesByDoc.set(item.doc, await extractPageTexts(resolve(corpusDir, item.doc)));
       }
       const pages = pagesByDoc.get(item.doc);
-      const pageText = pages[item.gold.page - 1] || "";
-      const pass = item.gold.quote !== "TO_FILL" && normalizedQuoteAppears(pageText, item.gold.quote);
-      console.log(`${pass ? "PASS" : "FAIL"} ${item.id}: ${item.doc} ${item.gold.page}:${item.gold.quote}`);
+      const evidence = goldEvidenceEntries(item);
+      const seenPages = new Set();
+      for (const entry of evidence) {
+        const pageNumber = entry.page;
+        const label = entry.primary ? "primary" : "additional";
+        const duplicate = seenPages.has(pageNumber);
+        seenPages.add(pageNumber);
+        const pageText = Number.isInteger(pageNumber) ? (pages[pageNumber - 1] || "") : "";
+        const pass = !duplicate
+          && pageNumber >= 1
+          && pageNumber <= pages.length
+          && entry.quote !== "TO_FILL"
+          && normalizedQuoteAppears(pageText, entry.quote);
+        if (pass) passed += 1;
+        else failed += 1;
+        console.log(`${pass ? "PASS" : "FAIL"} ${item.id} (${label}): ${item.doc} ${pageNumber}:${entry.quote}`);
+      }
+      if (evidence.length === 0) {
+        failed += 1;
+        console.log(`FAIL ${item.id}: answerable item has no valid evidence entries`);
+      }
     }
   }
+  console.log(`Gold evidence validation: ${passed} passed, ${failed} failed.`);
+  if (failed > 0) process.exitCode = 1;
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
