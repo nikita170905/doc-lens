@@ -11,6 +11,7 @@ import { normalizeForMatch, tokenize } from "../public/js/core/text.js";
 import { rrf } from "../public/js/core/fusion.js";
 import { reciprocalRank, ndcgAtK, bootstrapCI } from "./metrics.js";
 import { checkHit, relevantChunkIds, recallForItem, unreachableAnswerableItemIds, formatMarkdownTable } from "./eval-core.js";
+import { buildContexts } from "../public/js/ask.js";
 
 const DEVICE = "cpu";
 const EMBED_MODEL = "Xenova/bge-small-en-v1.5";
@@ -33,13 +34,18 @@ function parseArgs(argv) {
       i += 1;
       continue;
     }
+    if (key === "--per-doc") {
+      args.perDoc = true;
+      i += 1;
+      continue;
+    }
     if (!["--config", "--split", "--doc"].includes(key)) throw new Error(`Unknown option: ${key}`);
     const value = argv[i + 1];
     if (!value || value.startsWith("--")) throw new Error(`Missing value for ${key}`);
     args[key] = value;
     i += 2;
   }
-  if (!["--config", "--split"].every((key) => args[key])) throw new Error("Usage: node eval/run.mjs --config dense|bm25|hybrid|hybrid-rerank --split dev|test|all [--doc <name>] [--debug]");
+  if (!["--config", "--split"].every((key) => args[key])) throw new Error("Usage: node eval/run.mjs --config dense|bm25|hybrid|hybrid-rerank --split dev|test|all [--doc <name>] [--no-section] [--per-doc] [--debug]");
   if (!["dense", "bm25", "hybrid", "hybrid-rerank"].includes(args["--config"])) throw new Error("Invalid --config");
   if (!["dev", "test", "all"].includes(args["--split"])) throw new Error("Invalid --split");
   return args;
@@ -124,6 +130,139 @@ function printDebugItem(item, ranked, chunks) {
   }
 }
 
+const MAX_PASSAGES = 8;
+
+function chunkBody(chunk) {
+  return chunk.type === "table_row" && chunk.table?.header?.length
+    ? `${chunk.table.header.join(" | ")}\n${chunk.text}`
+    : (chunk.text ?? "");
+}
+
+export function contextChars(chunk) {
+  return chunkBody(chunk).length;
+}
+
+function mergeSamePageAdjacent(selected, posById, rankById, pageBestRank) {
+  const sorted = [...selected].sort((a, b) => (posById.get(a.id) ?? 0) - (posById.get(b.id) ?? 0));
+  const groups = [];
+  for (const c of sorted) {
+    const pos = posById.get(c.id);
+    const prev = groups.at(-1);
+    if (prev && prev.page === c.page && pos === prev.endPos + 1) {
+      prev.endPos = pos;
+      prev.parts.push(c);
+      prev.bestRank = Math.min(prev.bestRank, rankById.get(c.id) ?? Infinity);
+    } else {
+      groups.push({ page: c.page, startPos: pos ?? 0, endPos: pos ?? 0, parts: [c], bestRank: rankById.get(c.id) ?? Infinity });
+    }
+  }
+  return groups
+    .map((g) => {
+      const rank = Number.isFinite(g.bestRank) ? g.bestRank : (pageBestRank.get(g.page) ?? Infinity) + 0.5;
+      const chunk = g.parts.length === 1
+        ? g.parts[0]
+        : {
+          id: g.parts.map((p) => p.id).join("+"),
+          docId: g.parts[0].doc ?? g.parts[0].docId,
+          page: g.page,
+          type: "merged",
+          text: g.parts.map((p) => chunkBody(p)).join("\n"),
+        };
+      return { chunk, rank, startPos: g.startPos };
+    })
+    .sort((a, b) => a.rank - b.rank || a.startPos - b.startPos)
+    .map((entry) => entry.chunk);
+}
+
+function capPassages(passages) {
+  return buildContexts(passages.slice(0, MAX_PASSAGES).map((chunk) => ({ chunk })));
+}
+
+export function compareContextSets(answerableRanks, chunks) {
+  const byDoc = new Map();
+  const posById = new Map();
+  for (const chunk of chunks) {
+    const doc = chunk.doc ?? chunk.docId;
+    if (!byDoc.has(doc)) byDoc.set(doc, []);
+    const list = byDoc.get(doc);
+    posById.set(chunk.id, list.length);
+    list.push(chunk);
+  }
+  const dedupe = (list) => {
+    const seen = new Set();
+    return list.filter((c) => c && !seen.has(c.id) && (seen.add(c.id), true));
+  };
+  const makeBucket = (label) => ({ label, hits: 0, totals: [], recovered: [] });
+  const sets = {
+    a: { label: "a) top 5 (current)", uncapped: makeBucket("uncapped"), capped: makeBucket("capped") },
+    b: { label: "b) top 10", uncapped: makeBucket("uncapped"), capped: makeBucket("capped") },
+    c: { label: "c) top 5 + prev/next chunk", uncapped: makeBucket("uncapped"), capped: makeBucket("capped") },
+    d: { label: "d) top 5 + all chunks on same pages", uncapped: makeBucket("uncapped"), capped: makeBucket("capped") },
+  };
+  for (const { item, ranked, rankedTop10 } of answerableRanks) {
+    const top5 = dedupe(ranked.slice(0, 5));
+    const top10 = dedupe((rankedTop10 || ranked).slice(0, 10));
+    const rankById = new Map(top5.map((c, i) => [c.id, i]));
+    const pageBestRank = new Map();
+    top5.forEach((c, i) => { if (!pageBestRank.has(c.page)) pageBestRank.set(c.page, i); });
+    const docChunks = byDoc.get(item.doc) || [];
+    const neighbors = [];
+    for (const c of top5) {
+      const pos = posById.get(c.id);
+      if (pos === undefined) continue;
+      if (pos > 0) neighbors.push(docChunks[pos - 1]);
+      neighbors.push(c);
+      if (pos + 1 < docChunks.length) neighbors.push(docChunks[pos + 1]);
+    }
+    const pages = new Set(top5.map((c) => c.page));
+    const samePages = docChunks.filter((c) => pages.has(c.page));
+    const rawSets = {
+      a: top5,
+      b: top10,
+      c: mergeSamePageAdjacent(dedupe(neighbors), posById, rankById, pageBestRank),
+      d: mergeSamePageAdjacent(dedupe([...top5, ...samePages]), posById, rankById, pageBestRank),
+    };
+    const top5HitUncapped = relevantChunkIds(item, rawSets.a).length > 0;
+    const top5Capped = capPassages(rawSets.a).map((ctx) => ({ id: ctx.id, docId: item.doc, page: ctx.page, text: ctx.text }));
+    const top5HitCapped = relevantChunkIds(item, top5Capped).length > 0;
+    for (const key of ["a", "b", "c", "d"]) {
+      const uncapped = rawSets[key];
+      const uHit = relevantChunkIds(item, uncapped).length > 0;
+      if (uHit) {
+        sets[key].uncapped.hits += 1;
+        if (key !== "a" && !top5HitUncapped) sets[key].uncapped.recovered.push(item.id);
+      }
+      sets[key].uncapped.totals.push(uncapped.reduce((sum, c) => sum + contextChars(c), 0));
+
+      const cappedCtx = capPassages(uncapped);
+      const cappedChunks = cappedCtx.map((ctx) => ({ id: ctx.id, docId: item.doc, page: ctx.page, text: ctx.text }));
+      const cHit = relevantChunkIds(item, cappedChunks).length > 0;
+      if (cHit) {
+        sets[key].capped.hits += 1;
+        if (key !== "a" && !top5HitCapped) sets[key].capped.recovered.push(item.id);
+      }
+      sets[key].capped.totals.push(cappedCtx.reduce((sum, ctx) => sum + ctx.text.length, 0));
+    }
+  }
+  const finalize = (b) => {
+    const n = b.totals.length;
+    return {
+      hits: b.hits,
+      total: n,
+      meanChars: n ? b.totals.reduce((x, y) => x + y, 0) / n : 0,
+      maxChars: n ? Math.max(...b.totals) : 0,
+      recovered: b.recovered,
+    };
+  };
+  const out = {};
+  for (const [key, s] of Object.entries(sets)) {
+    const uncapped = finalize(s.uncapped);
+    const capped = finalize(s.capped);
+    out[key] = { label: s.label, ...uncapped, uncapped, capped };
+  }
+  return out;
+}
+
 export function chunkTextForIndex(chunk, includeSection = true) {
   const indexText = chunk.indexText ?? chunk.text ?? "";
   if (includeSection || !chunk.section) return indexText;
@@ -134,7 +273,7 @@ export function chunkTextForIndex(chunk, includeSection = true) {
   return `[${docOnly}] ${match[2]}`;
 }
 
-export async function evaluateItems({ config, gold, chunks, debug = false, includeSection = true, embed = null, rerankScores = null }) {
+export async function evaluateItems({ config, gold, chunks, debug = false, includeSection = true, perDoc = false, embed = null, rerankScores = null }) {
   const needsEmbed = config !== "bm25";
   const needsRerank = config === "hybrid-rerank";
   const vectors = new Map();
@@ -151,14 +290,16 @@ export async function evaluateItems({ config, gold, chunks, debug = false, inclu
   const answerableRanks = [];
   const unanswerable = [];
   for (const item of gold) {
+    const itemChunks = perDoc ? chunks.filter((chunk) => (chunk.doc ?? chunk.docId) === item.doc) : chunks;
+    const bm25Filter = perDoc ? (id) => (byId.get(id)?.doc ?? byId.get(id)?.docId) === item.doc : null;
     if (!item.answerable) {
       if (!needsRerank) {
         unanswerable.push({ id: item.id, doc: item.doc, goldFile: item.goldFile, topRerankScore: null });
         continue;
       }
       const queryVector = await embed(item.question);
-      const denseIds = chunks.map((chunk) => [chunk.id, dot(queryVector, vectors.get(chunk.id))]).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([id]) => id);
-      const sparseIds = bm25.search(tokenize(item.question), 20).map((result) => result.id);
+      const denseIds = itemChunks.map((chunk) => [chunk.id, dot(queryVector, vectors.get(chunk.id))]).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([id]) => id);
+      const sparseIds = bm25.search(tokenize(item.question), 20, bm25Filter).map((result) => result.id);
       const candidates = rrf([denseIds, sparseIds]).slice(0, 20).map((result) => result.id);
       const passages = candidates.map((id) => byId.get(id).text);
       if (passages.length) {
@@ -173,27 +314,30 @@ export async function evaluateItems({ config, gold, chunks, debug = false, inclu
     let denseIds = [];
     if (needsEmbed) {
       const queryVector = await embed(item.question);
-      denseIds = chunks
+      denseIds = itemChunks
         .map((chunk) => [chunk.id, dot(queryVector, vectors.get(chunk.id))])
         .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
         .slice(0, 20)
         .map(([id]) => id);
     }
-    const sparseIds = config !== "dense" ? bm25.search(tokenize(item.question), 20).map((result) => result.id) : [];
+    const sparseIds = config !== "dense" ? bm25.search(tokenize(item.question), 20, bm25Filter).map((result) => result.id) : [];
     let rankedIds;
     if (config === "dense") rankedIds = denseIds;
     else if (config === "bm25") rankedIds = sparseIds;
     else rankedIds = rrf([denseIds, sparseIds]).slice(0, 20).map((result) => result.id);
 
+    let topRerankScore = null;
     if (needsRerank) {
       if (!rerankScores) throw new Error(`Reranker required for config: ${config}`);
       const passages = rankedIds.slice(0, 20).map((id) => byId.get(id).text);
       const scores = await rerankScores(item.question, passages);
+      topRerankScore = scores.length ? Math.max(...scores) : null;
       rankedIds = rankedIds.map((id, index) => ({ id, score: scores[index] })).sort((a, b) => b.score - a.score).map((result) => result.id);
     }
     const ranked = rankedIds.slice(0, 5).map((id) => byId.get(id)).filter(Boolean);
+    const rankedTop10 = needsRerank ? rankedIds.slice(0, 10).map((id) => byId.get(id)).filter(Boolean) : null;
     if (debug) printDebugItem(item, ranked, chunks);
-    answerableRanks.push({ item, ranked });
+    answerableRanks.push({ item, ranked, ...(needsRerank ? { topRerankScore, rankedTop10 } : {}) });
   }
   return { answerableRanks, unanswerable };
 }
@@ -247,13 +391,16 @@ async function main() {
   }
 
   const includeSection = !args.noSection;
+  const perDoc = Boolean(args.perDoc);
   console.log(`Section prefix in indexText: ${includeSection ? "ON" : "OFF"}`);
+  console.log(`Retrieval scope: ${perDoc ? "per-document (item.doc)" : "all corpus documents"}`);
   const { answerableRanks, unanswerable } = await evaluateItems({
     config,
     gold,
     chunks,
     debug: Boolean(args.debug),
     includeSection,
+    perDoc,
     embed,
     rerankScores,
   });
@@ -281,12 +428,48 @@ async function main() {
   console.log(`n=${answerableRanks.length}`);
   const itemsWithHitTop5 = answerableRanks.filter(({ item, ranked }) => relevantChunkIds(item, ranked).length > 0).length;
   console.log(`Items with a hit in top 5: ${itemsWithHitTop5} of ${answerableRanks.length}`);
+  const itemsWithHitTop8 = needsRerank
+    ? answerableRanks.filter(({ item, rankedTop10, ranked }) => relevantChunkIds(item, (rankedTop10 || ranked).slice(0, 8)).length > 0).length
+    : null;
+  const itemsWithHitTop8Capped = needsRerank
+    ? answerableRanks.filter(({ item, rankedTop10, ranked }) => {
+      const ctx = capPassages((rankedTop10 || ranked).slice(0, 8));
+      const ctxChunks = ctx.map((c) => ({ id: c.id, docId: item.doc, page: c.page, text: c.text }));
+      return relevantChunkIds(item, ctxChunks).length > 0;
+    }).length
+    : null;
+  if (itemsWithHitTop8 !== null) {
+    console.log(`Items with a hit in top 8: ${itemsWithHitTop8} of ${answerableRanks.length}`);
+    console.log(`Items with a hit in top 8 (app limits 8/1500/9000): ${itemsWithHitTop8Capped} of ${answerableRanks.length}`);
+  }
   const unreachableIds = unreachableAnswerableItemIds(answerableRanks, chunks);
   console.log(`Unreachable items (no chunk matches gold doc+page+quote): ${unreachableIds.length ? unreachableIds.join(", ") : "none"}`);
   console.log("\nBy gold file");
   console.log(formatMarkdownTable(Object.entries(byGoldFile).map(([name, values]) => row(name, values))));
   console.log("\nBy document");
   console.log(formatMarkdownTable(Object.entries(byDoc).map(([name, values]) => row(name, values))));
+  if (needsRerank && args["--split"] === "dev" && answerableRanks.length) {
+    console.log("\nAnswerable dev items (top rerank score, top-5 hit):");
+    for (const { item, ranked, topRerankScore } of answerableRanks) {
+      const score = topRerankScore === null || topRerankScore === undefined ? "N/A" : topRerankScore.toFixed(6);
+      const hitTop5 = relevantChunkIds(item, ranked).length > 0;
+      console.log(`- ${item.id} (${item.doc}; ${item.goldFile}): top rerank score ${score} | hitTop5=${hitTop5}`);
+    }
+  }
+  if (needsRerank && args["--split"] === "dev" && perDoc && answerableRanks.length) {
+    const cmp = compareContextSets(answerableRanks, chunks);
+    console.log("\nContext-set comparison (hybrid-rerank, dev, --per-doc):");
+    console.log("| Set | Mode | Hits | Mean chars | Max chars | Recovered top-5 misses |");
+    console.log("|---|---|---:|---:|---:|---|");
+    for (const key of ["a", "b", "c", "d"]) {
+      const s = cmp[key];
+      for (const mode of ["uncapped", "capped"]) {
+        const m = s[mode];
+        const label = mode === "capped" ? "app limits (8/1500/9000)" : "uncapped";
+        console.log(`| ${s.label} | ${label} | ${m.hits} / ${m.total} | ${Math.round(m.meanChars)} | ${m.maxChars} | ${m.recovered.length ? m.recovered.join(", ") : "none"} |`);
+      }
+    }
+  }
   if (unanswerable.length) console.log("\nUnanswerable items:");
   for (const item of unanswerable) {
     const score = item.topRerankScore === null ? "N/A" : item.topRerankScore.toFixed(6);
@@ -296,17 +479,22 @@ async function main() {
   await mkdir(resolve("eval/out"), { recursive: true });
   const docSuffix = args["--doc"] ? `-${basename(args["--doc"], extname(args["--doc"]))}` : "";
   const ablationSuffix = includeSection ? "" : "-no-section";
+  const perDocSuffix = perDoc ? "-per-doc" : "";
   const output = {
     config: args["--config"],
     split: args["--split"],
     includeSection,
+    perDoc,
     ...(args["--doc"] ? { doc: args["--doc"] } : {}),
     metrics,
+    n: answerableRanks.length,
+    hitsAt5: itemsWithHitTop5,
+    ...(itemsWithHitTop8 !== null ? { hitsAt8: itemsWithHitTop8, hitsAt8Capped: itemsWithHitTop8Capped } : {}),
     byGoldFile,
     byDoc,
     unanswerable,
   };
-  await writeFile(resolve("eval/out", `${args["--config"]}-${args["--split"]}${docSuffix}${ablationSuffix}.json`), JSON.stringify(output, null, 2));
+  await writeFile(resolve("eval/out", `${args["--config"]}-${args["--split"]}${docSuffix}${ablationSuffix}${perDocSuffix}.json`), JSON.stringify(output, null, 2));
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));

@@ -5,8 +5,8 @@ import { checkTableClaim } from "./table.js";
 // Deterministic claim check, run in the visitor's browser on the evidence the model cited.
 // v1 does not run an entailment (NLI) model: a real quote with the wrong meaning can still pass.
 export function assessClaim(claim, evidenceTexts, tables = []) {
-  const nq = normalizeForMatch(claim.quote || "");
-  const quoteOk = nq.length >= 8 && evidenceTexts.some((t) => matchesQuote(t, nq));
+  const nq = normalizeForMatch(String(claim.quote || "").replace(/\|/g, " "));
+  const quoteOk = nq.length >= 8 && evidenceTexts.some((t) => matchesQuote(String(t || "").replace(/\|/g, " "), nq));
   const numeric = verifyNumbers(claim.text, evidenceTexts.join(" "));
   const missing = numeric.missing.join(", ");
   const tableChecks = tables.map((table) => checkTableClaim(claim.text, table));

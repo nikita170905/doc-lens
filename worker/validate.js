@@ -1,5 +1,5 @@
 // Strict input validation and model-output validation. Nothing from the model is trusted.
-import { normalizeForMatch, stripControl } from "../public/js/core/text.js";
+import { normalizeForMatch, matchesQuote, stripControl } from "../public/js/core/text.js";
 import { HttpError } from "./security.js";
 
 export const LIMITS = {
@@ -77,7 +77,7 @@ export function validateModelOutput(raw, contexts) {
   if (obj.abstain === true) return { abstain: true, reason: reason || "The passages do not contain the answer.", claims: [], dropped: 0 };
   if (!Array.isArray(obj.claims)) return fail("The model did not return a usable answer.");
 
-  const byId = new Map(contexts.map((c) => [c.id, normalizeForMatch(c.text)]));
+  const byId = new Map(contexts.map((c) => [c.id, normalizeForMatch(String(c.text || "").replace(/\|/g, " "))]));
   const claims = [];
   let dropped = 0;
   for (const c of obj.claims.slice(0, LIMITS.maxClaims)) {
@@ -88,8 +88,8 @@ export function validateModelOutput(raw, contexts) {
       : [];
     if (!text || ids.length === 0) { dropped++; continue; }
     const quote = typeof c.quote === "string" ? stripControl(c.quote).trim().slice(0, 400) : "";
-    const nq = normalizeForMatch(quote);
-    claims.push({ text, chunkIds: ids, quote, quoteFound: nq.length >= 8 && ids.some((i) => byId.get(i).includes(nq)) });
+    const nq = normalizeForMatch(quote.replace(/\|/g, " "));
+    claims.push({ text, chunkIds: ids, quote, quoteFound: nq.length >= 8 && ids.some((i) => matchesQuote(byId.get(i), nq)) });
   }
   if (claims.length === 0) return { ...fail("The model's answer could not be tied to the passages."), dropped };
   return { abstain: false, reason, claims, dropped };

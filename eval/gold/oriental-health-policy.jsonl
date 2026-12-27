@@ -13,3 +13,4 @@
 {"id": "ohp-13", "doc": "oriental-health-policy.pdf", "question": "What is the waiting period for cataract treatment?", "type": "table lookup", "answerable": true, "gold": {"page": 9, "quote": "Cataract"}, "split": "dev", "expected": "2 years"}
 {"id": "ohp-14", "doc": "oriental-health-policy.pdf", "question": "What is the annual premium payable for this policy?", "type": "numeric", "answerable": false, "gold": {"page": null, "quote": "TO_FILL"}, "split": "test"}
 {"id": "ohp-15", "doc": "oriental-health-policy.pdf", "question": "Which TPA administers claims under this policy?", "type": "narrative", "answerable": false, "gold": {"page": null, "quote": "TO_FILL"}, "split": "dev"}
+{"id":"ohp-u1","doc":"oriental-health-policy.pdf","question":"What is the policy's exact claim settlement ratio for FY 2024-25?","type":"numeric","answerable":false,"gold":{"page":null,"quote":"TO_FILL"},"split":"dev"}

@@ -18,6 +18,18 @@ export function buildContexts(results) {
   return contexts;
 }
 
+export function locateInCitedChunks(citedChunks, quote) {
+  let approx = null;
+  for (const chunk of citedChunks) {
+    const located = locateQuote(chunk.lines, quote);
+    if (located.exact) return { chunk, highlight: located.lines, exact: true };
+    if (!approx && located.lines.length) approx = { chunk, highlight: located.lines, exact: false };
+  }
+  if (approx) return approx;
+  const primary = citedChunks[0];
+  return { chunk: primary, highlight: primary.lines, exact: false };
+}
+
 export async function answer(question, index, models, getChallengeToken) {
   const found = await index.search(question, models);
   if (found.abstain) return { abstain: true, reason: "The closest passages don't look relevant enough to answer from.", claims: [], found: found.results };
@@ -28,9 +40,8 @@ export async function answer(question, index, models, getChallengeToken) {
     const cited = c.chunkIds.map((id) => byId.get(id));
     const tables = cited.map((x) => x.chunk.table).filter(Boolean);
     const check = assessClaim(c, cited.map((x) => x.text), tables);
-    const primary = cited[0].chunk;
-    const located = locateQuote(primary.lines, c.quote);
-    return { ...c, ...check, chunk: primary, highlight: located.lines.length ? located.lines : primary.lines, exact: located.exact };
+    const located = locateInCitedChunks(cited.map((x) => x.chunk), c.quote);
+    return { ...c, ...check, chunk: located.chunk, highlight: located.highlight, exact: located.exact };
   });
   return { abstain: res.abstain, reason: res.reason, claims, found: found.results };
 }

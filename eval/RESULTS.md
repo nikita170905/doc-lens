@@ -219,3 +219,54 @@ Finding: section prefixes helped `bm25` (+0.047 R@5, +0.022 MRR) and hurt `dense
 
 Unanswerable top rerank scores (`hybrid-rerank`, ON / OFF): `aapl-14` `-1.096 / -1.241`, `ohp-15` `+3.563 / +3.358`, `tbt-7` `-0.018 / -0.017`.
 Finding (all 8 dev runs, 0 unreachable): section prefixes helped `bm25` (R@5 `0.837` vs `0.814`, MRR `0.757` vs `0.739`) and `hybrid` (R@5 `0.837` vs `0.791`, `36/43` vs `34/43` hits), while section OFF improved `dense` MRR (`0.630` vs `0.585`) and slightly improved `hybrid-rerank` MRR (`0.738` vs `0.729`).
+
+## Unanswerable dev refusal check (Groq, `RETRIEVAL.top = 8`, `minRerankScore = -4`, per-doc)
+
+Run via `node eval/check-refusals.mjs` (`openai/gpt-oss-20b`, full results in `eval/out/dev-refusals.json`).
+
+| ID | Doc | Top rerank score | Rerank gate (`< -4`) | LLM abstain | Claims / Dropped |
+|---|---|---:|---|---|---:|
+| `aapl-14` | `apple-10k.pdf` | `-1.231` | pass | true | 0 / 0 |
+| `aapl-u1` | `apple-10k.pdf` | `+1.917` | pass | true | 0 / 0 |
+| `bert-u2` | `bert-2019.pdf` | `+4.151` | pass | true | 0 / 0 |
+| `dpr-u1` | `dpr-2020.pdf` | `+0.126` | pass | true | 0 / 0 |
+| `ohp-15` | `oriental-health-policy.pdf` | `+3.475` | pass | true | 0 / 0 |
+| `ohp-u1` | `oriental-health-policy.pdf` | `-4.023` | **abstain** | true | 0 / 0 |
+| `orl-u1` | `enggmanual.pdf` | `-1.816` | pass | true | 0 / 0 |
+| `rbi-u1` | `rbi.pdf` | `-4.045` | **abstain** | true | 0 / 0 |
+| `tbt-7` | `test-bank-terms.pdf` | `-3.215` | pass | true | 0 / 0 |
+
+Summary (`n = 9`): rerank gate `2/9`, LLM abstained **`9/9`**, combined **`9/9`**.
+
+## Frozen test split — single run (`hybrid-rerank`, `--per-doc`, section ON)
+
+Gold set validated before freeze (`node eval/validate-gold.mjs`): **83 passed, 0 failed** (including added `valid_pages`: `aapl-p2-08` p26, `aapl-12` p32 & p39; `aapl-9` already had p47).
+Run once via `node eval/run.mjs --config hybrid-rerank --split test --per-doc` (saved to `eval/out/hybrid-rerank-test-per-doc.json`). No tuning was done after this run.
+
+| Config | Recall@1 | Recall@3 | Recall@5 | MRR | nDCG@5 | Hits@5 | Hits@8 (raw) | Hits@8 (8/1500/9000) | Unreachable |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `hybrid-rerank` | `0.793 [0.655, 0.914]` | `0.862 [0.724, 0.966]` | **`0.862 [0.724, 0.966]`** | `0.845 [0.724, 0.966]` | `0.851 [0.724, 0.966]` | `25/29` | **`25/29`** | **`25/29`** | `none` |
+
+By document (`test`, `n = 29`):
+
+| Document | Recall@1 | Recall@3 | Recall@5 | MRR | nDCG@5 |
+|---|---:|---:|---:|---:|---:|
+| `apple-10k.pdf` | 0.545 `[0.273, 0.818]` | 0.636 `[0.364, 0.909]` | 0.636 `[0.364, 0.909]` | 0.591 `[0.318, 0.864]` | 0.608 `[0.336, 0.881]` |
+| `bert-2019.pdf` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` |
+| `dpr-2020.pdf` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` |
+| `oriental-health-policy.pdf` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` |
+| `enggmanual.pdf` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` |
+| `rbi.pdf` | 0.750 `[0.500, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` | 1.000 `[1.000, 1.000]` |
+
+Unanswerable `test` items top rerank scores (`minRerankScore = -4`; Groq refusal **not** run on `test` — refusal `9/9` is dev only):
+
+- `aapl-15` (`apple-10k.pdf`): `1.747010` (passes gate)
+- `aapl-u2` (`apple-10k.pdf`): `-4.283453` (**caught by gate**)
+- `bert-u1` (`bert-2019.pdf`): `-0.922663` (passes gate)
+- `dpr-u2` (`dpr-2020.pdf`): `-2.304670` (passes gate)
+- `ohp-14` (`oriental-health-policy.pdf`): `2.792148` (passes gate)
+- `rbi-u2` (`rbi.pdf`): `-5.674477` (**caught by gate**)
+
+All 4 misses are in `apple-10k.pdf` (`apple-10k-phase2.jsonl` scored `0.000`; `apple-10k.jsonl` scored `0.875` Recall@5). Known limitations: dense financial tables remain the hardest retrieval case; no entailment model in v1 (unsigned claim wording can still pass against bracketed accounting negatives); text-only numbered tables, scanned/OCR PDFs (`eval/gold-ocr/nasa.jsonl`), and rotated pages are not supported.
+
+

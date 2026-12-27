@@ -5,7 +5,7 @@ export const MODELS = {
 export const QUERY_PREFIX = "Represent this sentence for searching relevant passages: ";
 export const RETRIEVAL = {
   candidates: 20, // per list before fusion
-  top: 5, // passages sent to the language model
+  top: 8, // passages sent to the language model
   // Raw cross-encoder logit below which we abstain. A starting point: calibrate it on the dev split.
   minRerankScore: -4,
   maxContextChars: 1500,

@@ -111,3 +111,10 @@ test("assessClaim grades quote and numbers independently", () => {
   assert.equal(assessClaim({ text: "Spending rose.", quote: "invented wording here" }, ev).status, "unsupported");
   assert.equal(assessClaim({ text: "Spending rose.", quote: q }, ev).status, "supported");
 });
+
+test("assessClaim matches table quotes with pipe separators folded to spaces", () => {
+  const ev = ["Revenue | $ 4,540 | $ 3,969"];
+  const res = assessClaim({ text: "Revenue was $4,540.", quote: "Revenue $ 4,540" }, ev);
+  assert.equal(res.quoteOk, true);
+  assert.equal(res.status, "supported");
+});

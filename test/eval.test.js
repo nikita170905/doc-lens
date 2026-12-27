@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { checkHit, relevantChunkIds, recallForItem, unreachableAnswerableItemIds, formatMarkdownTable } from "../eval/eval-core.js";
-import { evaluateItems, chunkTextForIndex } from "../eval/run.mjs";
+import { evaluateItems, chunkTextForIndex, compareContextSets } from "../eval/run.mjs";
 import { normalizedQuoteAppears } from "../eval/validate-gold.mjs";
 import { recallAtK, reciprocalRank } from "../eval/metrics.js";
 
@@ -99,6 +99,7 @@ test("dense and hybrid configs do not call reranker, while hybrid-rerank calls b
   const hr = await evaluateItems({ config: "hybrid-rerank", gold, chunks, embed, rerankScores: rerank });
   assert.equal(reranked, true);
   assert.equal(hr.answerableRanks[0].ranked[0].id, "d:1");
+  assert.equal(hr.answerableRanks[0].topRerankScore, 5);
 });
 
 test("chunkTextForIndex strips section prefix when includeSection is false", () => {
@@ -116,4 +117,70 @@ test("checkHit matches table_row quotes with pipe separators treated as spaces",
   const wrongChunk = { id: "report:2", docId: "report.pdf", page: 4, text: "Gross total | $ 12,345 | $ 10,000" };
   assert.equal(checkHit(tableChunk, item).hit, true);
   assert.equal(checkHit(wrongChunk, item).hit, false);
+});
+
+test("perDoc restricts retrieval to chunks from the item's own document", async () => {
+  const chunks = [
+    { id: "other:1", docId: "other.pdf", page: 1, text: "Exact matching query term term term", indexText: "Exact matching query term term term" },
+    { id: "target:1", docId: "target.pdf", page: 1, text: "Matching query term", indexText: "Matching query term" },
+  ];
+  const gold = [
+    { id: "q1", doc: "target.pdf", goldFile: "target.jsonl", question: "query term", answerable: true, gold: { page: 1, quote: "Matching query term" } },
+  ];
+  const cross = await evaluateItems({ config: "bm25", gold, chunks });
+  assert.equal(cross.answerableRanks[0].ranked[0].docId, "other.pdf");
+
+  const scoped = await evaluateItems({ config: "bm25", gold, chunks, perDoc: true });
+  assert.deepEqual(scoped.answerableRanks[0].ranked.map((c) => c.docId), ["target.pdf"]);
+});
+
+test("compareContextSets reports hits, mean/max chars, and recovered top-5 misses for sets a-d", () => {
+  const c = (id, page, text) => ({ id, docId: "d.pdf", page, text });
+  const chunks = [
+    c("d:1", 1, "aaaa"),
+    c("d:2", 1, "bbbb"), // neighbor of d:1
+    c("d:3", 1, "cccc"), // same page as d:1, non-adjacent
+    c("d:buf1", 2, "xxxx"), // separates d:3 from d:4
+    c("d:4", 2, "dddd"),
+    c("d:5", 2, "eeee"),
+    c("d:6", 3, "ffff"),
+    c("d:7", 3, "gggg"),
+    c("d:buf2", 4, "yyyy"), // separates d:7 from d:8
+    c("d:8", 4, "hhhh"),
+    c("d:9", 5, "iiii"),
+  ];
+  const top10 = [chunks[0], chunks[4], chunks[5], chunks[6], chunks[7], chunks[9], chunks[10]];
+  const itemNeighbor = { id: "q-nbr", doc: "d.pdf", gold: { page: 1, quote: "bbbb" } };
+  const itemSamePage = { id: "q-pg", doc: "d.pdf", gold: { page: 1, quote: "cccc" } };
+  const itemRank6 = { id: "q-r6", doc: "d.pdf", gold: { page: 4, quote: "hhhh" } };
+  const summary = compareContextSets([
+    { item: itemNeighbor, ranked: top10.slice(0, 5), rankedTop10: top10 },
+    { item: itemSamePage, ranked: top10.slice(0, 5), rankedTop10: top10 },
+    { item: itemRank6, ranked: top10.slice(0, 5), rankedTop10: top10 },
+  ], chunks);
+  assert.equal(summary.a.hits, 0);
+  assert.equal(summary.a.meanChars, 20);
+  assert.equal(summary.a.maxChars, 20);
+  assert.deepEqual(summary.b.recovered, ["q-r6"]);
+  assert.deepEqual(summary.c.recovered, ["q-nbr"]);
+  assert.deepEqual(summary.d.recovered, ["q-nbr", "q-pg"]);
+  assert.equal(summary.b.hits, 1);
+  assert.equal(summary.c.hits, 1);
+  assert.equal(summary.d.hits, 2);
+});
+
+test("compareContextSets caps passages at 8 / 1500 / 9000 and only counts surviving text", () => {
+  const c = (id, page, text) => ({ id, docId: "d.pdf", page, text });
+  const pad = "x".repeat(1495);
+  const chunks = [
+    c("d:1", 1, pad),
+    c("d:2", 1, "TARGET_NEEDLE"), // merged with d:1 on page 1 -> past 1500-char limit!
+  ];
+  const item = { id: "q-cut", doc: "d.pdf", gold: { page: 1, quote: "TARGET_NEEDLE" } };
+  const summary = compareContextSets([{ item, ranked: [chunks[0]], rankedTop10: [chunks[0]] }], chunks);
+  assert.equal(summary.c.uncapped.hits, 1);
+  assert.deepEqual(summary.c.uncapped.recovered, ["q-cut"]);
+  assert.equal(summary.c.capped.hits, 0);
+  assert.deepEqual(summary.c.capped.recovered, []);
+  assert.ok(summary.c.capped.maxChars <= 1500);
 });

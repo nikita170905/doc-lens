@@ -406,7 +406,8 @@ export function classifyLines(lines) {
     const next = b.text.trim();
     if (NUMBER_PREFIX.test(next) && /^\d/.test(next)) continue;
     if (/[.:;]$/.test(a.text.trim())) continue;
-    if (/^\p{Ll}/u.test(next) || (upper(a.text) && upper(next))) {
+    if (/^\p{Ll}/u.test(next) || (upper(a.text) && upper(next))
+      || (b.kind === "heading" && !upper(a.text) && !upper(b.text) && /^\p{Lu}/u.test(next) && !NUMBER_PREFIX.test(next))) {
       demoted[i + 1] = { ...b, kind: "heading", headingBy: a.headingBy || b.headingBy || "font", continues: true };
     }
   }

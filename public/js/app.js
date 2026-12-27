@@ -74,11 +74,21 @@ async function addFile(file) {
   }
 }
 
+function clearSource() {
+  $("source-meta").textContent = "Open a claim to see where it comes from.";
+  const q = $("source-quote");
+  q.textContent = "";
+  q.hidden = true;
+  $("page-wrap").replaceChildren();
+  $("source").classList.remove("is-open");
+}
+
 function renderAnswer(res) {
   const box = $("answer");
   state.claims = res.claims;
   state.selected = -1;
   if (res.abstain || res.claims.length === 0) {
+    clearSource();
     const where = [...new Set(res.found.map((f) => `page ${f.chunk.page}`))].join(", ");
     box.replaceChildren(h("div", { class: "abstain" },
       h("h3", {}, "I couldn't find this in the loaded documents."),
@@ -155,6 +165,7 @@ async function onAsk(ev) {
     renderAnswer(await answer(question, index, { embedQuery, rerank }, state.getToken));
     console.info("ask timing", { ms: Math.round(performance.now() - t0) });
   } catch (e) {
+    clearSource();
     $("answer").replaceChildren();
     say(e instanceof api.ApiError || e instanceof Error ? e.message : "Something went wrong. Try again.");
   } finally {
