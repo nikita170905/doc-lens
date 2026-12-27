@@ -4,19 +4,19 @@ Ask questions about a long PDF and check every claim in the answer against the s
 
 Each claim is marked **Supported**, **Partly supported** or **Unsupported**, and links to the highlighted passage on the page.
 
-**Status:** work in progress. Runs locally; not deployed.
+**Status:** v1 complete locally; not deployed.
 
 ## How it works
 
 1. The browser reads the PDF with pdf.js and splits it into passages, keeping headings, page numbers and table rows.
-2. Embedding and reranking models run in a Web Worker on your device.
-3. Search combines BM25 and dense retrieval, fuses the results and reranks them.
+2. Embedding and reranking models run in a dedicated Web Worker on your device (CPU/WASM).
+3. Search combines BM25 and dense retrieval, fuses the results with RRF, reranks them, and sends up to 8 passages (within char caps) to the model.
 4. A Cloudflare Worker sends the question and the best passages to a language model (Groq).
-5. The browser checks each claim: is the quote in the cited passage, do the numbers appear there, and is a table value under the right column?
+5. The browser checks each claim: is the quote in a cited passage, do the numbers (including scale, currency, and sign) appear there, and is a table value under the right column?
 
 ## Privacy
 
-The PDF file is not uploaded. Your question and the matching passages are sent to the language model, so don't use documents containing personal or confidential information. Model weights are downloaded from Hugging Face on first use.
+The PDF file is not uploaded. Your question and the matching passages are sent to the language model, so don't use documents containing personal or confidential information. Model weights are downloaded from Hugging Face on first use (pinned to 40-character commit SHAs).
 
 ## Run it locally
 
@@ -49,14 +49,16 @@ npm run dev
 ## Tests
 
 ```bash
-npm test                 # 226 unit tests
+npm test                 # 249 unit tests
 npm run smoke:browser    # needs a local Chrome
 npm run smoke:evidence
 ```
 
 ## Evaluation
 
-Retrieval on the development split, 43 answerable questions, section prefixes on, no unreachable items:
+Gold set validation (`node eval/validate-gold.mjs`): **83 passed, 0 failed** (87 main records: 43 `dev` answerable, 29 `test` answerable, 15 unanswerable [9 `dev`, 6 `test`]). Six OCR-dependent questions are separated in `eval/gold-ocr/` and are not counted below.
+
+### Development split (43 answerable, cross-corpus, section ON, 0 unreachable)
 
 | Configuration | Hits in top 5 | Recall@5 | MRR |
 |---|---:|---:|---:|
@@ -65,35 +67,47 @@ Retrieval on the development split, 43 answerable questions, section prefixes on
 | Hybrid | 36 / 43 | 0.837 | 0.700 |
 | Hybrid + rerank | 35 / 43 | 0.814 | 0.729 |
 
+With per-doc retrieval and app limits (`RETRIEVAL.top = 8`, `maxContextChars = 1500`, `maxTotalContextChars = 9000`), `dev` hits reached **38 / 43** (vs 35 / 43 at 5 passages).
+
+**Unanswerable refusal check (`dev` only, `n = 9`, `openai/gpt-oss-20b`, `top = 8`, `minRerankScore = -4`):** rerank gate caught **2 / 9**, LLM abstained **9 / 9** (`claims = 0`, `dropped = 0`), combined **9 / 9**.
+
+### Frozen test split — single run (`hybrid-rerank`, `--per-doc`, section ON, 0 unreachable)
+
+| Split | n | Recall@1 | Recall@3 | Recall@5 | MRR | nDCG@5 | Hits@5 | Hits@8 (raw / app limits) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `test` | 29 | 0.793 | 0.862 | **0.862** | 0.845 | 0.851 | 25 / 29 | **25 / 29** / **25 / 29** |
+
+Per-document `test` Recall@5: `bert-2019` `1.000`, `dpr-2020` `1.000`, `oriental-health-policy` `1.000`, `enggmanual` `1.000`, `rbi` `1.000`, `apple-10k` `0.636`. On the 6 unanswerable `test` items, the rerank gate (`minRerankScore = -4`) alone caught **2 / 6**; Groq refusal was **not** run on `test` (the 9/9 refusal result is `dev` only).
+
 Read these with care:
 
-- The set is small and the confidence intervals overlap, so no configuration is shown to be best.
-- These measure whether the right passage is retrieved, not whether the final answer is correct.
-- The test split has not been used for final results.
-- Six questions on a PDF with a poor OCR text layer are kept in `eval/gold-ocr/` and are not counted above.
+- The evaluation set is small and confidence intervals overlap (`test` Recall@5 95% CI: `[0.724, 0.966]`).
+- Retrieval metrics measure whether the right passage was retrieved, not whether the final generated answer is correct.
+- Full results, section ON/OFF ablation, and per-item logs are in [`eval/RESULTS.md`](eval/RESULTS.md).
 - The RBI copy used is stamped "Withdrawn", so it is historical test material only.
 
 Run it with:
 
 ```bash
 node eval/validate-gold.mjs
-node eval/run.mjs --config hybrid-rerank --split dev
+node eval/run.mjs --config hybrid-rerank --split dev --per-doc
 node eval/run.mjs --config hybrid-rerank --split dev --no-section
+node eval/check-refusals.mjs
+node eval/run.mjs --config hybrid-rerank --split test --per-doc
 ```
 
 Most evaluation PDFs are not included because of redistribution terms. Sources are listed in [`eval/corpus/MANIFEST.md`](eval/corpus/MANIFEST.md). Add them to `eval/corpus/` to reproduce the numbers.
 
 ## Known limitations
 
-- "Supported" means the quote and numbers were found. It does not prove the claim's meaning follows from them.
-- Scanned PDFs are not supported (no OCR). Text layers with broken spacing also fail.
-- Section paths can be wrong, and wrapped headings can be cut off.
-- Complex tables, including text-only tables, may lose column names.
-- Numeric checks do not yet compare sign or currency, or fully handle lakh and crore.
+- "Supported" means the quote and numbers were found. There is no entailment model in v1, so it does not prove the claim's meaning follows from the quote.
+- Unsigned claim wording (e.g., `"Net income was 1,200."`) can still pass against bracketed accounting negatives (`"(1,200)"`) without entailment checking.
+- Dense financial tables (`apple-10k.pdf`, especially `apple-10k-phase2.jsonl` at `0.000` test recall) remain the hardest retrieval case.
+- Scanned PDFs are not supported (no OCR). Text layers with broken spacing and rotated pages also fail.
+- Section paths can still be noisy, and text-only numbered tables may lose column names.
 - Some correct claims are marked only partly supported.
-- Quote highlighting searches only the first cited passage.
-- Indexing and answering can be slow, as models run on one CPU thread.
-- The threshold for saying "not found" has not been calibrated.
+- Indexing and answering can be slow, as models run on CPU WASM in a single Web Worker.
+- Abstention combines a `minRerankScore = -4` gate (catches 2/9 `dev`, 2/6 `test` unanswerables alone) with LLM refusal (9/9 on `dev`, not measured on `test`).
 
 ## Project layout
 
@@ -101,10 +115,6 @@ Most evaluation PDFs are not included because of redistribution terms. Sources a
 |---|---|
 | `public/` | Browser app |
 | `worker/` | API gateway: sessions, rate limits, model calls |
-| `eval/` | Gold questions, metrics and results |
+| `eval/` | Gold questions, metrics, refusal check, and results |
 | `test/` | Unit tests |
 | `scripts/` | Vendoring, smoke tests and debugging tools |
-
-## Licence
-
-No licence has been added yet.
